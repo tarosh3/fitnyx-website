@@ -1,0 +1,341 @@
+.fn #faq {
+  --rule: #f3f4ed38;
+  --column: clamp(40px, 3.7vw, 74px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 43% 51%;
+  grid-template-rows: auto 1fr;
+  align-content: center;
+  justify-content: space-between;
+  padding: clamp(122px, 9.5vw, 208px) var(--gutter) clamp(40px, 4vw, 88px);
+  background: var(--ink);
+  color: var(--paper);
+}
+.fn .faqHeading {
+  position: relative;
+  align-self: start;
+  margin-top: max(3.8vw, 148px - 9vw);
+}
+.fn .faqHeading h2 {
+  font-size: 10.25vw;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  margin: 0.18em 0 0 -0.015em;
+}
+.fn .faqHeading h2 > span {
+  display: block;
+  width: max-content;
+}
+.fn .spokenMark {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.fn .faqRope {
+  position: absolute;
+  z-index: -1;
+  width: 74%;
+  left: 35%;
+  top: 50%;
+  transform: translateY(-48%) rotate(9deg);
+  mask-image: radial-gradient(ellipse 50% 51%, black 88%, transparent 100%);
+  pointer-events: none;
+}
+.fn .faqList {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: start;
+  border-bottom: 1px solid var(--rule);
+}
+.fn .faqRow {
+  scroll-margin-block: 96px 18px;
+  position: relative;
+  border-top: 1px solid var(--rule);
+}
+.fn .faqRow::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--mint);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+.fn .faqRow[data-open='true']::before {
+  transform: scaleX(1);
+}
+.fn .faqRow h3 {
+  margin: 0;
+}
+.fn .faqRow h3 button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: var(--column) 1fr auto;
+  align-items: center;
+  text-align: left;
+  min-height: clamp(76px, 6.24vw, 125px);
+  padding-block: 0.78em;
+  font:
+    560 clamp(19px, 1.65vw, 36px)/1.22 Inter,
+    sans-serif;
+  letter-spacing: -0.04em;
+  transition: color 0.25s;
+  scroll-margin-top: 100px;
+}
+.fn .faqRow h3 button[aria-expanded='true'] {
+  color: var(--mint);
+}
+.fn .faqIndex {
+  color: #9aada3;
+  font:
+    560 clamp(12px, 0.92vw, 18px)/1 Inter,
+    sans-serif;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.fn .faqRow[data-open='true'] .faqIndex {
+  color: inherit;
+}
+.fn .faqToggle {
+  margin-left: 16px;
+  width: clamp(36px, 2.9vw, 58px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffffff54;
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.32s,
+    color 0.32s,
+    border-color 0.32s,
+    transform 0.5s var(--ease);
+}
+.fn .faqToggle::before,
+.fn .faqToggle::after {
+  content: '';
+  grid-area: 1/1;
+  width: 42%;
+  height: 2px;
+  background: currentColor;
+}
+.fn .faqToggle::after {
+  transform: rotate(90deg);
+  transition: transform 0.42s var(--ease);
+}
+.fn .faqRow[data-open='true'] .faqToggle {
+  background: var(--mint);
+  color: var(--ink);
+  border-color: var(--mint);
+  transform: rotate(180deg);
+}
+.fn .faqRow[data-open='true'] .faqToggle::after {
+  transform: rotate(0deg);
+}
+.fn .faqAnswer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.48s var(--ease);
+}
+.fn .faqRow[data-open='true'] .faqAnswer {
+  grid-template-rows: 1fr;
+}
+.fn .faqAnswer > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.fn .faqAnswer p {
+  color: #c2c9c5;
+  padding: 0 calc(var(--column) + 12px) clamp(24px, 2vw, 44px) var(--column);
+  font-size: clamp(15px, 1.16vw, 22px);
+  line-height: 1.56;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.18s,
+    transform 0.3s var(--ease);
+}
+.fn .faqRow[data-open='true'] p {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+.fn .faqSupport {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(16px, 2vw, 46px);
+  margin-top: clamp(32px, 3.3vw, 72px);
+}
+.fn .faqSupport .access {
+  --h: 4em;
+}
+.fn .faqLink {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  font-weight: 560;
+  font-size: clamp(14px, 1.05vw, 20px);
+  letter-spacing: -0.02em;
+  transition: color 0.25s;
+}
+.fn .faqLink svg {
+  color: var(--mint);
+  transition: translate 0.3s var(--ease);
+}
+.fn .faqAnswer .faqLink {
+  color: var(--mint);
+  margin-top: 0.5em;
+}
+@media (hover: hover) {
+  .fn .faqLink:hover,
+  .fn .faqRow h3 button:hover {
+    color: var(--mint);
+  }
+  .fn .faqRow h3 button:hover .faqToggle {
+    border-color: var(--mint);
+  }
+  .fn .faqLink:hover svg {
+    translate: 3px -3px;
+  }
+}
+@media (max-width: 1000px) {
+  .fn #faq {
+    grid-template-columns: 40% 55%;
+  }
+  .fn .faqSupport .access {
+    font-size: 11px;
+  }
+  .fn .faqSupport {
+    gap: 14px;
+  }
+  .fn .faqHeading h2 {
+    font-size: 9.6vw;
+  }
+}
+@media (max-width: 820px) {
+  .fn #faq {
+    grid-template-columns: min(100%, 585px);
+    grid-template-rows: auto auto auto;
+    justify-content: center;
+    padding: 105px var(--gutter) 36px;
+    --column: 38px;
+  }
+  .fn .faqHeading {
+    margin-top: 0;
+  }
+  .fn .faqHeading h2 {
+    font-size: min(19vw, 108px);
+  }
+  .fn .faqRope {
+    width: min(58%, 300px);
+    left: 38%;
+    top: 54%;
+  }
+  .fn .faqList {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: clamp(48px, 9vw, 70px);
+  }
+  .fn .faqSupport {
+    justify-content: space-between;
+  }
+  .fn .faqRow h3 button {
+    min-height: 72px;
+    font-size: 20px;
+  }
+}
+@media (max-width: 520px) {
+  .fn #faq {
+    --column: 31px;
+    padding-top: 100px;
+    padding-bottom: 24px;
+  }
+  .fn .faqRow h3 button {
+    min-height: 65px;
+    font-size: 17px;
+    padding-block: 16px;
+  }
+  .fn .faqIndex {
+    font-size: 11px;
+  }
+  .fn .faqToggle {
+    width: 32px;
+    margin-left: 10px;
+  }
+  .fn .faqAnswer p {
+    padding-right: 12px;
+    font-size: 14px;
+  }
+  .fn .faqSupport .access {
+    font-size: 10.8px;
+    --h: 44px;
+  }
+  .fn .faqLink {
+    font-size: 13px;
+    gap: 0.3em;
+  }
+}
+@media (max-width: 355px) {
+  .fn .faqSupport {
+    gap: 6px;
+  }
+  .fn .faqSupport .access {
+    padding-left: 19px;
+    gap: 24px;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fn #faq.inView h2 > span {
+    animation: fn-rise 0.72s var(--ease) backwards;
+  }
+  .fn #faq.inView h2 > span + span {
+    animation-delay: 0.08s;
+  }
+  .fn .faqRow.inView {
+    animation: fn-fadeUp 0.55s calc(0.045s * var(--i)) var(--ease) backwards;
+  }
+  .fn .faqSupport.inView {
+    animation: fn-fadeUp 0.55s var(--ease) backwards;
+  }
+  .fn #faq.inView .ropeCurve {
+    stroke-dasharray: 1;
+    animation: ropeDraw 0.92s 0.1s cubic-bezier(0.38, 0.1, 0.14, 1) backwards;
+  }
+  .fn #faq.inView .ropeDot {
+    transform-origin: 570px 1085px;
+    animation: ropeFinish 0.32s 0.88s var(--ease) backwards;
+  }
+  .fn #faq.inView .ropeFloor {
+    animation: ropeLight 0.55s 0.89s ease-out backwards;
+  }
+}
+@keyframes ropeDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ropeFinish {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes ropeLight {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

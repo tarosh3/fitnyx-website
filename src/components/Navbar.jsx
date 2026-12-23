@@ -1,71 +1,71 @@
-import { useState, useEffect } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
+import Brand from './Brand'
+import LandingIcon from './LandingIcon'
+
+const links = [
+  { label: 'Features', to: '/#phone-scroll' },
+  { label: 'Goals', to: '/#goals-s' },
+  { label: 'Pricing', to: '/#price-s' },
+  { label: 'FAQ', to: '/#faq-s' },
+  { label: 'Blog', to: '/blog' },
+]
 
 export default function Navbar({ onPreReg }) {
-  const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const location = useLocation()
-  const navigate = useNavigate()
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 20)
+  const [menuLocation, setMenuLocation] = useState(null)
+  const { key } = useLocation()
+  const menuOpen = menuLocation === key
+  const menuButton = useRef(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60)
+    const onScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const closeMenu = () => {
-    setMenuOpen(false)
-    document.body.style.overflow = ''
-  }
-
-  const toggleMenu = () => {
-    const next = !menuOpen
-    setMenuOpen(next)
-    document.body.style.overflow = next ? 'hidden' : ''
-  }
-
-  const handleNav = (e, href) => {
-    e.preventDefault()
-    closeMenu()
-    
-    if (location.pathname !== '/') {
-      navigate('/' + href)
-      // Small delay to allow home to mount before scrolling
-      setTimeout(() => {
-        const el = document.querySelector(href)
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 100)
-    } else {
-      const el = document.querySelector(href)
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }
-
   return (
-    <>
-      <nav id="nav" className={scrolled ? 'sc' : ''}>
-        <Link to="/" className="logo">Fit<span>Nyx</span></Link>
-        <ul className="nl">
-          <li><a href="#phone-scroll" onClick={(e) => handleNav(e, '#phone-scroll')}>Features</a></li>
-          <li><a href="#goals-s" onClick={(e) => handleNav(e, '#goals-s')}>Goals</a></li>
-          <li><a href="#price-s" onClick={(e) => handleNav(e, '#price-s')}>Pricing</a></li>
-          <li><a href="#faq-s" onClick={(e) => handleNav(e, '#faq-s')}>FAQ</a></li>
-          <li><Link to="/blog" onClick={closeMenu}>Blog</Link></li>
+    <header
+      className={`fit-header${scrolled || menuOpen ? ' fit-header--solid' : ''}`}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && menuOpen) {
+          setMenuLocation(null)
+          menuButton.current?.focus()
+        }
+      }}
+    >
+      <nav className="fit-shell fit-nav" aria-label="Main navigation">
+        <Brand />
+        <button
+          ref={menuButton}
+          type="button"
+          className="fit-menu-button"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          aria-controls="fit-nav-links"
+          onClick={() => setMenuLocation(menuOpen ? null : key)}
+        >
+          <LandingIcon name={menuOpen ? 'close' : 'menu'} size={24} />
+        </button>
+        <ul id="fit-nav-links" className={`fit-nav-links${menuOpen ? ' fit-nav-links--open' : ''}`}>
+          {links.map(({ to, label }) => (
+            <li key={to}>
+              {to.includes('#') ? (
+                <NavLink to={to} aria-current={false} onClick={() => setMenuLocation(null)}>{label}</NavLink>
+              ) : (
+                <NavLink to={to} onClick={() => setMenuLocation(null)}>{label}</NavLink>
+              )}
+            </li>
+          ))}
         </ul>
-        <button className="nbtn" onClick={onPreReg}>Pre-Register</button>
-        <button className={`ham${menuOpen ? ' active' : ''}`} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={toggleMenu}>
-          <span></span><span></span><span></span>
+        <button
+          type="button"
+          className="fit-button fit-nav-cta"
+          onClick={() => { setMenuLocation(null); onPreReg() }}
+        >
+          Early access <LandingIcon name="diagonal" size={15} />
         </button>
       </nav>
-
-      <div className={`mob-menu${menuOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Mobile navigation">
-        <a href="#phone-scroll" onClick={(e) => handleNav(e, '#phone-scroll')}>Features</a>
-        <a href="#goals-s" onClick={(e) => handleNav(e, '#goals-s')}>Goals</a>
-        <a href="#price-s" onClick={(e) => handleNav(e, '#price-s')}>Pricing</a>
-        <a href="#faq-s" onClick={(e) => handleNav(e, '#faq-s')}>FAQ</a>
-        <Link to="/blog" onClick={closeMenu}>Blog</Link>
-        <button className="nbtn" style={{ marginTop: '10px' }} onClick={() => { closeMenu(); onPreReg() }}>Pre-Register</button>
-      </div>
-    </>
+    </header>
   )
 }

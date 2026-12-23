@@ -1,10 +1,13 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Link, Routes, Route, useLocation } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
-import Navbar from './components/Navbar'
-import PreRegModal from './components/PreRegModal'
-import Footer from './components/Footer'
-import Loader from './components/Loader'
+import Header from './home/Header'
+import SignupDialog from './home/SignupDialog'
+import Footer from './home/Footer'
+import './home/home.css'
+import './home/menu.css'
+import './home/footer.css'
+import './home/intro.css'
 import PolicyPage from './pages/PolicyPage'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -22,14 +25,16 @@ export default function App() {
 
   // Scroll to top on route change
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [location.pathname])
+    if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [location.pathname, location.hash, location.key])
 
   return (
     <HelmetProvider>
-      <Loader />
-      <Navbar onPreReg={openPreReg} />
-      <PreRegModal isOpen={modalOpen} onClose={closePreReg} />
+      {location.pathname === '/' && <a className="fit-skip" href="#main-content">Skip to content</a>}
+      <div className="fn">
+        <Header open={openPreReg} />
+        <SignupDialog isOpen={modalOpen} onClose={closePreReg} />
+      </div>
 
       <Suspense fallback={null}>
       <Routes>
@@ -38,6 +43,21 @@ export default function App() {
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/help" element={<Help />} />
         <Route path="/email-confirmed" element={<EmailConfirmed />} />
+        <Route path="*" element={
+          <main className="policy-page">
+            <title>Page not found · FitNyx</title>
+            <meta name="robots" content="noindex" />
+            <div className="si-inner">
+              <div className="policy-container">
+                <Link to="/" className="back-link">← Back to FitNyx</Link>
+                <h1 className="policy-title">Page not found</h1>
+                <div className="policy-content">
+                  <p>Check the address or visit the <Link to="/help">Help Center</Link>.</p>
+                </div>
+              </div>
+            </div>
+          </main>
+        } />
         
         <Route path="/privacy-policy" element={
           <PolicyPage title="Privacy Policy" lastUpdated="October 11, 2026">
@@ -118,9 +138,11 @@ export default function App() {
           </PolicyPage>
         } />
       </Routes>
+      {/* Waits for the page above it, so it never shows alone at the top. */}
+      <div className="fn">
+        <Footer open={openPreReg} />
+      </div>
       </Suspense>
-
-      <Footer onPreReg={openPreReg} />
     </HelmetProvider>
   )
 }

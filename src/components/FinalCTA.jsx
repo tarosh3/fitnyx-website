@@ -1,23 +1,16 @@
+import LandingIcon from './LandingIcon'
+
 export default function FinalCTA({ onPreReg }) {
   return (
-    <section id="fc">
-      <div className="fcg"></div>
-      <div style={{ position: 'relative', zIndex: 1 }}>
-        <div className="rv">
-          <h2 className="fch" style={{ fontSize: 'clamp(40px,6vw,84px)', lineHeight: 1.1, marginBottom: 30 }}>
-            Be the first<br />to <span>train smarter</span>
-          </h2>
-        </div>
-        <div className="rv" style={{ transitionDelay: '.12s' }}>
-          <p className="fcs">FitNyx is launching soon. Pre-register now to get early access, launch pricing, and be part of the first wave.</p>
-        </div>
-        <div className="rv" style={{ transitionDelay: '.22s' }}>
-          <button onClick={onPreReg} className="btn-p" style={{ fontSize: 15, padding: '15px 34px', display: 'inline-flex', border: 'none' }}>
-            Pre-Register Now{' '}
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginLeft: 5 }}>
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </button>
+    <section className="fit-final" aria-labelledby="fit-final-title">
+      <div className="fit-shell">
+        <div className="fit-final-wrap" data-fit-reveal>
+          <img src="/favicon.png?v=3" alt="" width="360" height="360" loading="lazy" />
+          <div className="fit-final-content">
+            <h2 className="fit-display" id="fit-final-title">Ready for your<br /> next session?</h2>
+            <p>Join the list and get notified when FitNyx launches on iOS and Android.</p>
+            <button className="fit-button fit-button--primary" type="button" onClick={onPreReg}>Get early access <LandingIcon name="diagonal" size={17} /></button>
+          </div>
         </div>
       </div>
     </section>

@@ -26,6 +26,7 @@ export default function PolicyPage({ title, lastUpdated, children }) {
         <meta property="og:url" content={canonical} />
         <meta property="og:title" content={`${title} · FitNyx`} />
         <meta property="og:description" content={description} />
+        <meta property="og:image" content={`${siteUrl}/og-image.png`} />
         <meta name="twitter:card" content="summary" />
       </Helmet>
       <div className="policy-page rv in">

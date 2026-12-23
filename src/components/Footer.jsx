@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom'
+import Brand from './Brand'
+import LandingIcon from './LandingIcon'
 
 export default function Footer({ onPreReg }) {
   return (
-    <footer>
-      <div className="ftg">
+    <footer className="fit-footer">
+      <div className="fit-shell ftg">
         <div className="fb">
-          <div className="logo">Fit<span style={{ color: 'var(--g)' }}>Nyx</span></div>
-          <p>Train with a plan. Eat with purpose. Improve with context. Your AI fitness coach that actually remembers you.</p>
-          <button type="button" onClick={onPreReg} className="f-cta">Pre-Register</button>
+          <Brand />
+          <p>Personalized training, nutrition, and an AI coach that remembers your progress.</p>
+          <button type="button" onClick={onPreReg} className="fit-button fit-button--outline">Get early access <LandingIcon name="diagonal" size={15} /></button>
           <div className="f-socials" aria-label="Social media">
             <a href="https://www.instagram.com/fitnyx.in" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="f-social">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -20,24 +22,22 @@ export default function Footer({ onPreReg }) {
         </div>
         <div className="fcols">
           <div className="fc">
-            <h5>Product</h5>
-            <a href="/#insights">AI Fitness Coach</a>
-            <a href="/#how-works-s">How It Works</a>
-            <a href="/#goals-s">Goals</a>
-            <a href="/#price-s">Pricing</a>
-            <a href="/#faq-s">FAQ</a>
+            <h2>Product</h2>
+            <Link to="/#phone-scroll">AI Fitness Coach</Link>
+            <Link to="/#how-works-s">How It Works</Link>
+            <Link to="/#goals-s">Goals</Link>
+            <Link to="/#price-s">Pricing</Link>
+            <Link to="/#faq-s">FAQ</Link>
           </div>
           <div className="fc">
-            <h5>Guides</h5>
-            <Link to="/blog/hypertrophy-101-how-muscle-grows">Muscle Gain</Link>
-            <Link to="/blog/calorie-deficit-calculator-how-much-to-eat">Fat Loss</Link>
-            <Link to="/blog/how-to-start-working-out-at-home">Home Workouts</Link>
-            <Link to="/blog/the-beginners-guide-to-building-muscle-without-overthinking">Beginner Plans</Link>
-            <Link to="/blog/ai-workout-planner-vs-personal-trainer">AI vs Personal Trainer</Link>
+            <h2>Guides</h2>
+            <Link to="/blog/how-ai-coaching-changes-training">AI Coaching</Link>
+            <Link to="/blog/progressive-overload-without-burnout">Progressive Overload</Link>
+            <Link to="/blog/nutrition-that-supports-the-goal">Nutrition</Link>
           </div>
           <div className="fc fc-wide">
-            <h5>Company</h5>
-            <a href="/#why-exists-s">About FitNyx</a>
+            <h2>Company</h2>
+            <Link to="/#why-exists-s">About FitNyx</Link>
             <Link to="/blog">Blog</Link>
             <Link to="/help">Help &amp; FAQ</Link>
             <Link to="/privacy-policy">Privacy Policy</Link>
@@ -47,7 +47,7 @@ export default function Footer({ onPreReg }) {
           </div>
         </div>
       </div>
-      <div className="fbot">
+      <div className="fit-shell fbot">
         <span>&copy; {new Date().getFullYear()} FitNyx. All rights reserved.</span>
         <span className="fbot-meta">
           <a href="mailto:support@fitnyx.in">support@fitnyx.in</a>

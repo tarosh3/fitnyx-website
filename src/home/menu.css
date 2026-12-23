@@ -1,0 +1,368 @@
+/*
+ * The menu on phones and small tablets.
+ * --tilt is the climb of every slanted edge: height gained per unit of width.
+ */
+.fn .lanes {
+  display: none;
+}
+@media (max-width: 900px) {
+  .fn header {
+    --bar: 66px;
+    --tilt: 0.09;
+    --climb: calc(var(--tilt) * 100vw);
+  }
+
+  .fn header.opened::before,
+  .fn header.opened::after {
+    opacity: 0;
+  }
+
+  .fn .menu {
+    position: relative;
+    gap: 7px;
+  }
+  .fn .menu span {
+    width: 27px;
+    height: 3.5px;
+    transform: skewX(-23deg);
+    transition:
+      transform 0.45s var(--ease),
+      width 0.3s var(--ease),
+      background 0.3s;
+  }
+  .fn .menu span + span {
+    width: 18px;
+    justify-self: end;
+    background: var(--mint);
+  }
+  .fn .menu:active span + span {
+    width: 27px;
+  }
+  .fn .opened .menu span,
+  .fn .opened .menu span + span {
+    width: 27px;
+  }
+  .fn .opened .menu span:first-child {
+    transform: translateY(5.25px) rotate(47.7deg);
+  }
+  .fn .opened .menu span + span {
+    transform: translateY(-5.25px) rotate(-47.7deg);
+  }
+
+  .fn .lanes {
+    /* One even lane, once the bar and the slant have had their share */
+    --h: calc((100svh - var(--bar) - var(--climb)) / 5);
+    display: block;
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    left: 0;
+    width: 100%;
+    height: 100lvh;
+    padding: 0;
+    transform: none;
+    background: none;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .fn .lanes:not(.open) {
+    pointer-events: none;
+  }
+  .fn .lanes.going,
+  .fn .lanes.covered,
+  .fn .lanes.leaving {
+    z-index: 1;
+  }
+
+  /* Lanes are stacked, each covering the one before, so only transforms move. */
+  .fn .lanes .lane {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    padding: 0;
+    border: 0;
+    height: calc(100lvh + 2 * var(--climb));
+    clip-path: polygon(
+      0 var(--climb),
+      100% 0,
+      100% calc(100% - var(--climb)),
+      0 100%
+    );
+    transform: translateY(calc(var(--bar) + var(--at) * var(--h)));
+    transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1)
+      calc(var(--i) * 55ms);
+    will-change: transform;
+  }
+  .fn .lanes .lane::after {
+    content: none;
+  }
+  .fn .lanes .laneSheet {
+    --i: 0;
+    background: var(--ink);
+    transform: translateY(calc(var(--climb) * -1));
+  }
+  .fn .lanes.steered .lane {
+    transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .fn .laneTrack {
+    position: absolute;
+    top: var(--climb);
+    left: 0;
+    width: 101%;
+    height: var(--h);
+    transform-origin: 0 0;
+    transform: rotate(calc(atan(var(--tilt)) * -1));
+  }
+  .fn .laneWord {
+    --size: min(17.4vw, calc(var(--h) * 0.6));
+    position: absolute;
+    left: var(--gutter);
+    top: 0;
+    font:
+      400 var(--size) / 1.1 Anton,
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    transform-origin: 0 50%;
+    transform: translateY(calc((var(--share) * var(--h) - 1.1em) / 2));
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .fn .laneWord span {
+    display: block;
+    transform-origin: 0 100%;
+    transition:
+      transform 0.45s var(--ease),
+      translate 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 55ms + 110ms);
+  }
+  .fn .hot .laneWord span {
+    transform: skewX(-12deg) scale(1.08);
+  }
+  .fn .laneArt {
+    position: absolute;
+    inset: 0;
+    transition: translate 0.75s cubic-bezier(0.16, 1, 0.3, 1)
+      calc(var(--i) * 55ms + 160ms);
+  }
+  .fn .lanes .laneArt > * {
+    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  /* The app: the training screen, leaning out of its lane */
+  .fn .lane-app {
+    background: var(--mint);
+    color: var(--ink);
+  }
+  .fn .lane-app img {
+    position: absolute;
+    right: 6vw;
+    top: calc(var(--h) * 0.2);
+    width: min(29vw, calc(var(--h) * 0.86));
+    border: 4px solid var(--ink);
+    border-radius: calc(var(--h) * 0.12);
+    transform: rotate(13deg);
+  }
+  .fn .lane-app.hot img {
+    transform: translate(3%, -5%) rotate(8deg) scale(1.05);
+  }
+
+  /* Roam: a run being drawn over last week's */
+  .fn .lane-roam {
+    background: #151b18;
+    color: var(--paper);
+  }
+  .fn .lane-roam svg {
+    position: absolute;
+    display: block;
+    right: 0;
+    top: calc(var(--h) * -0.02);
+    width: calc(var(--h) * 1.5);
+    height: calc(var(--h) * 0.9);
+    overflow: visible;
+    transform-origin: 100% 0;
+  }
+  .fn .lane-roam.hot svg {
+    transform: translateY(16%) scale(1.1);
+  }
+  .fn .laneContour {
+    stroke: #3a4740;
+    stroke-width: 1;
+  }
+  .fn .laneGhost {
+    stroke: #aab2aa;
+    stroke-width: 2;
+    stroke-dasharray: 1 7;
+  }
+  .fn .laneRun {
+    stroke: var(--mint);
+    stroke-width: 5;
+    stroke-dasharray: 1;
+    animation: laneRun 1.15s 0.42s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  }
+  .fn .laneRunner {
+    fill: var(--paper);
+    stroke: var(--mint);
+    stroke-width: 5;
+    transform-origin: 180px 24px;
+    animation: lanePop 0.4s 1.4s var(--ease) backwards;
+  }
+
+  /* Plans: a pair of passes */
+  .fn .lane-plans {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .fn .lane-plans b {
+    position: absolute;
+    right: 6vw;
+    top: calc(var(--h) * 0.4);
+    width: calc(var(--h) * 0.92);
+    height: calc(var(--h) * 0.58);
+    padding: calc(var(--h) * 0.06) calc(var(--h) * 0.1);
+    border-radius: calc(var(--h) * 0.1);
+    background: var(--ink);
+    color: var(--mint);
+    font:
+      640 calc(var(--h) * 0.17) / 1.2 Inter,
+      sans-serif;
+    letter-spacing: -0.04em;
+    transform: rotate(9deg);
+  }
+  .fn .lane-plans b:first-child {
+    background: #b9d9c6;
+    color: var(--ink);
+    transform: translate(-13%, -48%) rotate(-6deg);
+  }
+  .fn .lane-plans.hot b {
+    transform: translateY(42%) rotate(12deg) scale(1.12);
+  }
+  .fn .lane-plans.hot b:first-child {
+    transform: translate(-12%, -32%) rotate(-11deg) scale(1.12);
+  }
+
+  .fn .lane-faq {
+    background: #1d5c45;
+    color: var(--paper);
+  }
+  .fn .lane-faq .laneArt {
+    inset: calc(var(--h) * -0.02) 13vw auto auto;
+    font:
+      400 calc(var(--h) * 0.82) / 1.1 Anton,
+      Impact,
+      sans-serif;
+    color: var(--mint);
+    rotate: 12deg;
+    transform-origin: 50% 0;
+    transition:
+      rotate 0.5s var(--ease),
+      scale 0.5s var(--ease),
+      translate 0.75s cubic-bezier(0.16, 1, 0.3, 1)
+        calc(var(--i) * 55ms + 160ms);
+  }
+  .fn .lane-faq.hot .laneArt {
+    rotate: -10deg;
+    scale: 1.5;
+  }
+
+  .fn .lane-blog {
+    background: #0e1110;
+    color: var(--paper);
+  }
+  .fn .lane-blog img {
+    position: absolute;
+    right: 0;
+    top: calc(var(--h) * -0.3);
+    width: 72vw;
+    height: calc(var(--h) * 2.6);
+    object-fit: cover;
+    object-position: 88% 30%;
+    mask-image: linear-gradient(90deg, transparent, black 55%);
+  }
+  .fn .lane-blog.hot img {
+    transform: scale(1.08);
+  }
+
+  /* Away again: the deck drops, last lane first */
+  .fn .lanes.closing .lane {
+    transform: translateY(100lvh);
+    transition: transform 0.36s cubic-bezier(0.6, 0, 0.85, 0.4)
+      calc((5 - var(--i)) * 28ms);
+  }
+
+  /* The chosen lane floods the screen, waits for the page, then wipes up */
+  .fn .lanes:is(.going, .covered) .chosen {
+    transform: translateY(calc(var(--climb) * -1));
+    transition: transform 0.46s cubic-bezier(0.6, 0, 0.15, 1);
+  }
+  .fn .lanes:is(.going, .covered) .chosen ~ .lane {
+    transform: translateY(100lvh);
+    transition: transform 0.4s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  .fn .lanes:is(.going, .covered, .leaving) .chosen .laneWord {
+    transform: translateY(calc(50svh - 0.4em)) scale(1.25);
+    transition-duration: 0.46s;
+  }
+  .fn .lanes.leaving .lane:not(.chosen) {
+    visibility: hidden;
+  }
+  .fn .lanes.leaving .chosen {
+    transform: translateY(-100%);
+    transition: transform 0.62s cubic-bezier(0.7, 0, 0.15, 1);
+  }
+
+  /* A bright cutting edge, so the wipe reads on dark sections too */
+  .fn .lanes .chosen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    transform: none;
+    background: var(--mint);
+    clip-path: polygon(
+      0 calc(100% - 9px),
+      100% calc(100% - var(--climb) - 9px),
+      100% calc(100% - var(--climb)),
+      0 100%
+    );
+  }
+  .fn .lanes .lane-app.chosen::after {
+    background: var(--paper);
+  }
+
+  @starting-style {
+    .fn .lanes .lane {
+      transform: translateY(100lvh);
+    }
+    .fn .laneWord span {
+      translate: -120% 0;
+    }
+    .fn .laneArt {
+      translate: 70vw 0;
+    }
+  }
+  body:has(.fn header.opened) {
+    overflow: hidden;
+  }
+}
+@media (max-width: 900px) and (max-height: 600px) and (orientation: landscape) {
+  .fn header {
+    --bar: 52px;
+    --tilt: 0.035;
+  }
+}
+@keyframes laneRun {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes lanePop {
+  from {
+    transform: scale(0);
+  }
+}

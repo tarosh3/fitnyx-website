@@ -1,76 +1,59 @@
+import LandingIcon from './LandingIcon'
+
+const plans = [
+  {
+    name: 'Starter',
+    price: 'Free',
+    period: 'forever',
+    description: 'The essentials for getting started.',
+    note: 'The first early-access signups get Elite features for a limited time.',
+    features: ['Basic workout tracking', 'Limited AI insights', 'Progress overview', '7 days of workout history'],
+  },
+  {
+    name: 'Pro',
+    price: '₹129',
+    period: '/ month',
+    description: '7-day free trial at launch.',
+    featured: true,
+    features: ['Personalized workout plans', 'AI Coach with memory', 'Nutrition planning', 'Progress analytics and unlimited history', 'Offline mode and cloud sync'],
+  },
+  {
+    name: 'Elite',
+    price: '₹229',
+    period: '/ month',
+    description: 'More control over your training and data.',
+    features: ['Everything in Pro', 'Advanced analytics and custom templates', 'Export and reports', 'Priority support and early feature access'],
+  },
+]
+
 export default function PricingSection({ onPreReg }) {
   return (
-    <div className="std-section" id="price-s">
-      <div className="si-inner">
-        <div style={{ textAlign: 'center' }}>
-          <span className="slbl rv">Pricing</span>
-          <h2 className="stit rv" style={{ textAlign: 'center', margin: '0 auto', transitionDelay: '.08s' }}>
-            Simple, <em>transparent</em> pricing
-          </h2>
-          <p className="rv" style={{ color: 'var(--mu)', fontSize: 14, marginTop: 10, transitionDelay: '.16s' }}>
-            Start free. Upgrade when you&apos;re ready.
-          </p>
+    <section className="fit-pricing" id="price-s" tabIndex={-1} aria-labelledby="fit-pricing-title">
+      <div className="fit-shell">
+        <div className="fit-section-heading" data-fit-reveal>
+          <div>
+            <p className="fit-eyebrow">Pricing</p>
+            <h2 className="fit-display" id="fit-pricing-title">Start <em>free.</em></h2>
+          </div>
+          <p>Track workouts for free. Upgrade for personalized plans, coaching, and deeper insights.</p>
         </div>
-        <div className="pg">
-          {/* Starter */}
-          <div className="pc rv">
-            <div className="ppl">Starter</div>
-            <div className="pam">Free</div>
-            <div className="ppe">Forever</div>
-            <div className="ppe" style={{ marginTop: 8 }}>
-              First few users who pre-register get Elite features free for a limited time.
-            </div>
-            <div className="pdiv"></div>
-            <ul className="pfl">
-              <li className="pf">Basic workout tracking</li>
-              <li className="pf">Limited AI insights</li>
-              <li className="pf">Progress overview</li>
-              <li className="pf dm">7-day history only</li>
-              <li className="pf dm">No custom plans</li>
-            </ul>
-            <button onClick={onPreReg} className="bpl bso">Pre-Register</button>
-          </div>
-
-          {/* Pro */}
-          <div className="pc fe rv" style={{ transitionDelay: '.1s' }}>
-            <div className="ptop">Most Popular</div>
-            <div className="ppl">Pro</div>
-            <div className="pam"><sup>₹</sup>129</div>
-            <div className="ppe">per month · 7-day free trial</div>
-            <div className="pdiv"></div>
-            <ul className="pfl">
-              <li className="pf">Full workout tracking</li>
-              <li className="pf">Personalized workout plans</li>
-              <li className="pf">AI Coach with memory</li>
-              <li className="pf">Nutrition planning</li>
-              <li className="pf">Progress analytics &amp; trends</li>
-              <li className="pf">Offline mode + cloud sync</li>
-              <li className="pf">Unlimited history</li>
-            </ul>
-            <button onClick={onPreReg} className="bpl bo">Notify Me at Launch</button>
-          </div>
-
-          {/* Elite */}
-          <div className="pc rv" style={{ transitionDelay: '.2s' }}>
-            <div className="ppl">Elite</div>
-            <div className="pam"><sup>₹</sup>229</div>
-            <div className="ppe">per month</div>
-            <div className="pdiv"></div>
-            <ul className="pfl">
-              <li className="pf">Everything in Pro</li>
-              <li className="pf">Priority support</li>
-              <li className="pf">Advanced analytics</li>
-              <li className="pf">Early feature access</li>
-              <li className="pf">Custom templates</li>
-              <li className="pf">Export &amp; reports</li>
-            </ul>
-            <button onClick={onPreReg} className="bpl bo">Notify Me at Launch</button>
-          </div>
-        </div>
-        <div style={{ textAlign: 'center', marginTop: 20 }}>
-          <p style={{ fontSize: 11, color: 'var(--di)' }}>Cancel anytime · Secure payments · No hidden fees</p>
+        <div className="fit-plans" data-fit-reveal>
+          {plans.map(({ name, price, period, description, note, featured, features }) => (
+            <article key={name} className={`fit-plan${featured ? ' fit-plan--featured' : ''}`}>
+              <h3>{name}</h3>
+              <p className="fit-plan-price"><strong>{price}</strong> <span>{period}</span></p>
+              <p className="fit-plan-description">{description}</p>
+              <ul>
+                {features.map((feature) => <li key={feature}><LandingIcon name="check" size={17} /> {feature}</li>)}
+              </ul>
+              {note && <p className="fit-plan-note">{note}</p>}
+              <button type="button" className="fit-button" onClick={onPreReg}>
+                {name === 'Starter' ? 'Get early access' : 'Notify me at launch'}<span className="fit-visually-hidden"> for {name}</span> <LandingIcon name="diagonal" size={17} />
+              </button>
+            </article>
+          ))}
         </div>
       </div>
-    </div>
+    </section>
   )
 }

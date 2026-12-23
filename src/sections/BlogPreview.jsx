@@ -2,57 +2,45 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getAllPosts } from '../data/posts'
 import { blogPosts as fallback } from '../data/blogPosts'
+import LandingIcon from '../components/LandingIcon'
 
 export default function BlogPreview() {
-  const [posts, setPosts] = useState([])
+  const [posts, setPosts] = useState(() => fallback.slice(0, 3))
+
   useEffect(() => {
-    getAllPosts().then((p) => {
+    let active = true
+    getAllPosts().then((live) => {
+      if (!active) return
+
       const seen = new Set()
-      const merged = [...p, ...fallback].filter((post) => {
-        if (seen.has(post.slug)) return false
-        seen.add(post.slug)
+      const merged = [...live, ...fallback].filter(({ slug }) => {
+        if (seen.has(slug)) return false
+        seen.add(slug)
         return true
       })
       setPosts(merged.slice(0, 3))
+    }).catch(() => {
+      // Keep the published fallback posts visible when the request fails.
     })
+    return () => { active = false }
   }, [])
-  if (!posts.length) return null
 
   return (
-    <section className="std-section blog-preview" id="insights">
-      <div className="si-inner">
-        <div className="blog-preview-head">
+    <section className="fit-journal" id="insights" tabIndex={-1} aria-labelledby="fit-journal-title">
+      <div className="fit-shell">
+        <div className="fit-section-heading" data-fit-reveal>
           <div>
-            <span className="blog-page-eyebrow">Insights</span>
-            <h2 className="blog-preview-title">Read what actually moves the needle.</h2>
+            <p className="fit-eyebrow">The FitNyx blog</p>
+            <h2 className="fit-display" id="fit-journal-title">Training <em>notes.</em></h2>
           </div>
-          <Link to="/blog" className="blog-preview-all">
-            View all posts
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </Link>
+          <Link to="/blog" className="fit-text-link">View all articles <LandingIcon name="diagonal" size={17} /></Link>
         </div>
-
-        <div className="blog-preview-grid">
-          {posts.map((p) => (
-            <Link to={`/blog/${p.slug}`} key={p.slug} className="blog-card">
-              <div className="blog-card-meta">
-                {p.tags.slice(0, 1).map((t) => (
-                  <span className="blog-tag" key={t}>{t}</span>
-                ))}
-                <span className="blog-card-date">
-                  {new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                </span>
-              </div>
-              <h3 className="blog-card-title">{p.title}</h3>
-              <p className="blog-card-excerpt">{p.excerpt}</p>
-              <span className="blog-card-arrow">
-                Read
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </span>
+        <div className="fit-journal-list" data-fit-reveal>
+          {posts.map((post) => (
+            <Link to={`/blog/${post.slug}`} key={post.slug} className="fit-story">
+              <span className="fit-story-meta">{post.tags[0] && `${post.tags[0]} · `}{post.readMinutes} min read</span>
+              <h3>{post.title}</h3>
+              <span className="fit-story-arrow"><LandingIcon name="diagonal" /></span>
             </Link>
           ))}
         </div>

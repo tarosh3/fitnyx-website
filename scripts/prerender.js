@@ -140,7 +140,7 @@ async function prerenderRoute(browser, route) {
   // Route-specific readiness signal: pick a selector that only renders after
   // the route's async data (and therefore its <Helmet>) has flushed.
   let readySelector = 'footer'
-  if (route === '/') readySelector = '.hero-h1'
+  if (route === '/') readySelector = '#hero-title'
   else if (route === '/blog') readySelector = '.blog-list, .blog-page-title'
   else if (route.startsWith('/blog/')) readySelector = '.blog-post-title'
   else if (route === '/privacy-policy' || route === '/terms-of-service' || route === '/delete-account' || route === '/help' || route === '/email-confirmed') readySelector = '.policy-title'

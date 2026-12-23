@@ -6,7 +6,7 @@
   <title>FitNyx — AI Fitness Coach, Workout & Diet Planner That Remembers You</title>
   <meta name="description" content="AI fitness app with context-aware coaching, personalized workout plans, diet planner, and progress tracking for muscle gain & fat loss.">
   <meta name="keywords" content="AI fitness app, AI workout planner, diet planner, fitness coach app, muscle gain app, fat loss app, gym workout tracker, offline workout tracker, personalized fitness, progress tracker">
-  <meta name="theme-color" content="#0d0d15">
+  <meta name="theme-color" content="#0b0d0c">
   <meta name="author" content="FitNyx">
   <link rel="canonical" href="https://fitnyx.in/">
   <meta property="og:title" content="FitNyx — AI Fitness Coach, Workout & Diet Planner That Remembers You">
@@ -52,12 +52,27 @@
         history.replaceState(null, '', l.pathname.replace(/\/$/, '') + path + query + l.hash);
       }
     })();
+
+    // First visit to the home page: keep the screen dark until the intro takes
+    // over, so the page underneath never flashes up. Once per tab; add ?intro to replay.
+    (function () {
+      var l = window.location, html = document.documentElement, seen = false;
+      if (l.pathname !== '/' || window.__PRERENDER__) return;
+      if (/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      try { seen = !!sessionStorage.getItem('fitnyx-intro') } catch (e) {}
+      if (!/[?&]intro\b/.test(l.search) && (seen || (l.hash && l.hash !== '#top'))) return;
+      html.classList.add('intro-pending');
+      // Never leave a slow connection in the dark.
+      setTimeout(function () { html.classList.remove('intro-pending') }, 5000);
+    })();
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <!-- Three.js r128 from CDN — identical to original non-React site -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+  <link rel="preload" href="/src/home/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/home/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    .intro-pending { background: #0b0d0c }
+    .intro-pending body { visibility: hidden }
+  </style>
 </head>
 <body>
   <div id="root"></div>

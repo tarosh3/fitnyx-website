@@ -1,36 +1,25 @@
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { faqs } from '../data/faqs'
-
+import LandingIcon from './LandingIcon'
 
 export default function FAQSection() {
-  const [openIdx, setOpenIdx] = useState(null)
-
-  const toggle = (i) => {
-    setOpenIdx(openIdx === i ? null : i)
-  }
-
   return (
-    <div className="std-section" id="faq-s">
-      <div className="si-inner" style={{ maxWidth: 740 }}>
-        <div style={{ textAlign: 'center', marginBottom: 46 }}>
-          <span className="slbl rv">Questions</span>
-          <h2 className="stit rv" style={{ textAlign: 'center', margin: '0 auto', transitionDelay: '.08s' }}>
-            Frequently asked <em>questions</em>
-          </h2>
+    <section className="fit-faq" id="faq-s" tabIndex={-1} aria-labelledby="fit-faq-title">
+      <div className="fit-shell fit-faq-layout">
+        <div data-fit-reveal>
+          <p className="fit-eyebrow">FAQ</p>
+          <h2 id="fit-faq-title" className="fit-display">Good<br /> <em>questions.</em></h2>
+          <Link to="/help" className="fit-text-link">Visit the help center <LandingIcon name="diagonal" size={17} /></Link>
         </div>
-        <div>
-          {faqs.map((faq, i) => (
-            <div className={`fi${openIdx === i ? ' op' : ''}`} key={i}>
-              <button className="fq" onClick={() => toggle(i)}>
-                {faq.q} <span className="fqi">+</span>
-              </button>
-              <div className="fa">
-                <div className="fai">{faq.a}</div>
-              </div>
-            </div>
+        <div className="fit-faq-items" data-fit-reveal>
+          {faqs.map(({ q, a }) => (
+            <details name="fit-home-faqs" key={q}>
+              <summary>{q}<span><LandingIcon name="plus" size={20} /></span></summary>
+              <p>{a}</p>
+            </details>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   )
 }
