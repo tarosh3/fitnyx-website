@@ -93,9 +93,11 @@
 }
 .fn .faqIndex {
   color: #9aada3;
-  font:
-    560 clamp(12px, 0.92vw, 18px)/1 Inter,
-    sans-serif;
+  /* Written out: the minifier moves a font shorthand below tabular-nums */
+  font-family: Inter, sans-serif;
+  font-size: clamp(12px, 0.92vw, 18px);
+  font-weight: 560;
+  line-height: 1;
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
 }

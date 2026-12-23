@@ -295,7 +295,8 @@
   top: 47%;
   width: calc(var(--mark) * 0.0493);
   height: calc(var(--mark) * 0.169);
-  translate: -50% -50%;
+  /* Centred by margin: the minifier drops translate beside a transform */
+  margin: calc(var(--mark) * -0.0845) 0 0 calc(var(--mark) * -0.02465);
   background: var(--mint);
   transform: translateX(0) skewX(-42.28deg) scale(1, 1);
   animation:
