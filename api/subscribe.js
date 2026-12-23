@@ -97,13 +97,17 @@ export default async function handler(req, res) {
       to: ADMIN_TO,
       subject: `New early-access signup: ${email}`,
       html: adminEmailHtml(email),
-      reply_to: email,
+      replyTo: email,
     }),
   ])
 
+  // Resend reports API failures as a resolved { error }, not a rejection,
+  // so check both.
   results.forEach((r, i) => {
-    if (r.status === 'rejected') {
-      console.error(`[subscribe] resend send #${i} failed:`, r.reason)
+    const err = r.status === 'rejected' ? r.reason : r.value?.error
+    if (err) {
+      const which = i === 0 ? 'confirmation' : 'admin notification'
+      console.error(`[subscribe] ${which} email failed:`, err)
     }
   })
 
