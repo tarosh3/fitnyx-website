@@ -5,6 +5,7 @@ export default function PreRegModal({ isOpen, onClose }) {
   const [website, setWebsite] = useState('') // honeypot
   const [status, setStatus] = useState('idle') // idle | loading | success | error
   const [errorMsg, setErrorMsg] = useState('')
+  const [offerEmail, setOfferEmail] = useState(false) // show "email us" when our side failed
   const inputRef = useRef(null)
 
   useEffect(() => {
@@ -30,6 +31,7 @@ export default function PreRegModal({ isOpen, onClose }) {
     setWebsite('')
     setStatus('idle')
     setErrorMsg('')
+    setOfferEmail(false)
     onClose()
   }
 
@@ -43,6 +45,13 @@ export default function PreRegModal({ isOpen, onClose }) {
 
     setStatus('loading')
     setErrorMsg('')
+    setOfferEmail(false)
+
+    const fail = (message, canEmail) => {
+      setErrorMsg(message)
+      setOfferEmail(canEmail)
+      setStatus('error')
+    }
 
     try {
       const res = await fetch('/api/subscribe', {
@@ -52,24 +61,20 @@ export default function PreRegModal({ isOpen, onClose }) {
       })
       const data = await res.json().catch(() => ({}))
       if (res.status === 400) {
-        throw new Error(data?.error || 'Please enter a valid email.')
-      }
-      if (!res.ok) throw new Error('unavailable')
-      setStatus('success')
-    } catch (err) {
-      if (err.message !== 'unavailable' && !(err instanceof TypeError)) {
-        setStatus('error')
-        setErrorMsg(err.message)
+        fail(data?.error || 'Please enter a valid email.', false)
         return
       }
-      // Signup API not reachable/configured (no endpoint, missing keys,
-      // network): never lose the signup — fall back to emailing support.
-      const subject = encodeURIComponent('FitNyx Pre-Registration')
-      const body = encodeURIComponent(`Hi FitNyx team,\n\nPlease add me to early access.\n\nEmail: ${email.trim()}\n\nThanks`)
-      window.open(`mailto:support@fitnyx.in?subject=${subject}&body=${body}`, '_self')
+      // Only the API's explicit { ok: true } means the signup was saved.
+      if (!res.ok || data?.ok !== true) throw new Error('unavailable')
       setStatus('success')
+    } catch {
+      fail("We couldn't save your signup. Please try again.", true)
     }
   }
+
+  const mailtoHref = `mailto:support@fitnyx.in?subject=${encodeURIComponent('FitNyx Pre-Registration')}&body=${encodeURIComponent(
+    `Hi FitNyx team,\n\nPlease add me to early access.\n\nEmail: ${email.trim()}\n\nThanks`
+  )}`
 
   const success = status === 'success'
   const loading = status === 'loading'
@@ -123,11 +128,19 @@ export default function PreRegModal({ isOpen, onClose }) {
               ? "Registered! Check your inbox."
               : loading
               ? 'Registering…'
+              : offerEmail
+              ? 'Try Again'
               : 'Pre-Register for Early Access'}
           </button>
           {status === 'error' && (
-            <p className="modal-error" style={{ color: '#ff6b6b', fontSize: '13px', marginTop: '8px' }}>
+            <p className="modal-error" role="alert" style={{ color: '#ff6b6b', fontSize: '13px', marginTop: '8px' }}>
               {errorMsg}
+              {offerEmail && (
+                <>
+                  {' '}Still not working?{' '}
+                  <a href={mailtoHref} style={{ color: 'inherit', textDecoration: 'underline' }}>Email us instead</a>.
+                </>
+              )}
             </p>
           )}
         </form>
