@@ -140,7 +140,6 @@ export default function FAQ({ open }) {
               className="faqRow"
               key={question}
               data-open={expanded}
-              style={{ '--i': i }}
             >
               <h3>
                 <button

@@ -10,10 +10,28 @@ const shots = [
     'Personalized workouts, run tracking and nutrition, all connected by one AI coach.',
   ],
   [
+    'guard',
+    'Win this',
+    'round.',
+    'Only have twenty minutes? Ask Filo for a workout that fits the time you’ve got.',
+  ],
+  [
     'lift',
     'One more',
     'rep.',
-    'Build a strength plan around your equipment, then track every set with FitNyx.',
+    'Build a plan around your equipment and track every set with FitNyx.',
+  ],
+  [
+    'ascent',
+    'One step',
+    'higher.',
+    'Run the same route with Roam and see where you gained ground on your last run.',
+  ],
+  [
+    'waves',
+    'Find your',
+    'rhythm.',
+    'Guided cardio sessions tell you when to push and when to catch your breath.',
   ],
   [
     'recover',
@@ -23,16 +41,46 @@ const shots = [
   ],
 ]
 
+const indexOf = (position) =>
+  ((position % shots.length) + shots.length) % shots.length
+const number = (value) => String(value).padStart(2, '0')
+
 export default function Hero({ reduced, intro }) {
-  const [slide, show] = useState(0)
+  const [target, request] = useState(0)
+  const [{ position, previous, moving }, show] = useState({
+    position: 0,
+    previous: null,
+    moving: false,
+  })
+  const slide = indexOf(position)
+  const outgoing = moving && !reduced ? shots[indexOf(previous)] : null
   const [paused, setPaused] = useState(false)
   const [visible, setVisible] = useState(true)
   const playing = !reduced && !intro && !paused && visible
   const section = useRef(null),
     touch = useRef(null)
   const [, top, bottom, copy] = shots[slide]
-  const advance = (delta) =>
-    show((i) => (i + delta + shots.length) % shots.length)
+  const advance = (delta) => request((i) => i + delta)
+
+  // Keep the current frame intact while the next image decodes. Rapid input
+  // updates the destination without tearing down an in-flight transition.
+  useEffect(() => {
+    if ((moving && !reduced) || indexOf(target) === slide) return
+    const image = section.current.querySelectorAll('.shot img')[indexOf(target)]
+    let cancelled = false
+    image
+      .decode()
+      .then(() => {
+        if (!cancelled)
+          show({ position: target, previous: position, moving: !reduced })
+      })
+      .catch(() => {
+        if (!cancelled) request(target + Math.sign(target - position))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [target, position, slide, moving, reduced])
   useEffect(() => {
     if (reduced) return
     const node = section.current
@@ -66,6 +114,9 @@ export default function Hero({ reduced, intro }) {
       <section
         className="hero"
         data-playing={playing}
+        data-direction={
+          previous !== null ? Math.sign(position - previous) : undefined
+        }
         ref={section}
         aria-label="FitNyx training"
         aria-roledescription="carousel"
@@ -91,11 +142,17 @@ export default function Hero({ reduced, intro }) {
             advance(e.key === 'ArrowLeft' ? -1 : 1)
         }}
       >
-        <div className="camera">
+        <div
+          className="camera"
+          onAnimationEnd={(event) => {
+            if (event.animationName === 'heroShutter')
+              show((frame) => ({ ...frame, moving: false }))
+          }}
+        >
           {shots.map(([name], i) => (
             <div
               key={name}
-              className={'shot ' + name + (i === slide ? ' active' : '')}
+              className={`shot ${name}${i === slide ? ' active' : outgoing === shots[i] ? ' leaving' : ''}`}
             >
               <img
                 alt=""
@@ -110,15 +167,18 @@ export default function Hero({ reduced, intro }) {
           aria-live={playing ? 'off' : 'polite'}
           aria-atomic="true"
         >
-          <div key={slide} className="campaign">
+          <div key={position} className="campaign">
             <h1 id="hero-title">
               <span>
+                {outgoing && <b aria-hidden="true">{outgoing[1]}</b>}
                 <b>{top}</b>
               </span>{' '}
               <span>
+                {outgoing && <b aria-hidden="true">{outgoing[2]}</b>}
                 <b>{bottom}</b>
               </span>
             </h1>
+            {outgoing && <p aria-hidden="true">{outgoing[3]}</p>}
             <p>{copy}</p>
           </div>
         </div>
@@ -131,13 +191,19 @@ export default function Hero({ reduced, intro }) {
           </Link>
           <div className="pager">
             <div className="frameCount">
-              0{slide + 1}
-              <span className="ticks" aria-hidden="true">
-                {Array.from({ length: 25 }, (_, i) => (
-                  <i key={i} className={i === slide * 12 ? 'lit' : ''} />
+              {number(slide + 1)}
+              <span
+                className="ticks"
+                aria-hidden="true"
+                style={{
+                  '--position': (100 * slide) / (shots.length - 1) + '%',
+                }}
+              >
+                {Array.from({ length: (shots.length - 1) * 4 + 1 }, (_, i) => (
+                  <i key={i} />
                 ))}
               </span>
-              <span>03</span>
+              <span>{number(shots.length)}</span>
             </div>
             {!reduced && (
               <button

@@ -48,8 +48,7 @@
   margin: 0;
   padding: 0;
 }
-.fn .footer-group li > a,
-.fn .footer-group li > button {
+.fn .footer-group li > a {
   display: inline-block;
   padding: 7px 0;
   font-size: clamp(14px, 1vw, 18px);
@@ -60,7 +59,6 @@
   transition: color 0.2s;
 }
 .fn .footer-group li > a:hover,
-.fn .footer-group li > button:hover,
 .fn .colophon a:hover {
   color: var(--mint);
 }
@@ -89,19 +87,6 @@
   justify-self: end;
   gap: 8px;
   padding: 8px 0;
-}
-.fn .footer-reader {
-  width: min(560px, 94vw);
-}
-.fn .footer-reader .modal h2 {
-  font-size: clamp(38px, 8vw, 60px);
-  margin: 0.45em 0;
-}
-.fn .footer-reader .modal p {
-  margin-bottom: 1em;
-  font-size: 17px;
-  line-height: 1.55;
-  color: #30362f;
 }
 @media (max-width: 1000px) {
   .fn .footer-directory {
@@ -182,12 +167,10 @@
     opacity: 1;
     transition-delay: 0s, 0.06s, 0s;
   }
-  .fn .footer-links a:focus-visible,
-  .fn .footer-links button:focus-visible {
+  .fn .footer-links a:focus-visible {
     outline-offset: -3px;
   }
-  .fn .footer-group li > a,
-  .fn .footer-group li > button {
+  .fn .footer-group li > a {
     width: 100%;
     padding: 12px 0;
     font-size: 16px;

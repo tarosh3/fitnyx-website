@@ -38,8 +38,15 @@ async function fetchAll() {
   return data.map(normalize)
 }
 
+// The list already contains full articles. Reuse it for the first paint
+// when navigating within the journal, while getPost refreshes the article.
+export function cachedPosts() {
+  return cache && Date.now() - cacheAt < TTL_MS ? cache : []
+}
+
 export async function getAllPosts() {
-  if (cache && Date.now() - cacheAt < TTL_MS) return cache
+  const recent = cachedPosts()
+  if (recent.length) return recent
   const live = await fetchAll()
   cache = live && live.length > 0 ? live : fallback
   cacheAt = Date.now()

@@ -507,20 +507,31 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .fn .membership.inView .memberArt h2 span {
-    animation: fn-lift 0.7s var(--ease) both;
+  .fn .membership[data-switched='false'] .memberArt h2 span {
+    animation: fn-lift 0.48s ease-out calc(-1s * var(--reveal, 1)) both paused;
   }
-  .fn .membership.inView .passStage {
-    animation: dealIn 1s 0.04s var(--ease) backwards;
+  .fn .membership[data-switched='false'] .passStage {
+    animation: dealIn 0.8s ease-out calc(0.16s - 1s * var(--reveal, 1)) both paused;
   }
-  .fn .memberDetails.inView .memberSelector {
-    animation: fn-reveal 0.72s var(--ease) backwards;
+  .fn .membership[data-switched='false'] .passBack {
+    animation: fanOpen 0.6s ease-out calc(0.4s - 1s * var(--reveal, 1)) both paused;
   }
-  .fn .memberDetails.inView #planFeatures ul[aria-hidden='false'] li {
+  .fn .membership[data-switched='false'] .passFront .passGlint {
+    animation: catchLight 0.55s linear calc(0.45s - 1s * var(--reveal, 1)) both paused;
+  }
+  .fn .memberSelector {
+    animation: fn-reveal 1s ease-out calc(-1s * var(--reveal, 1)) backwards paused;
+  }
+  .fn .membership[data-switched='false'] #planFeatures li,
+  .fn .memberActions {
+    animation: benefitIn 1s ease-out calc(-1s * var(--reveal, 1)) both paused;
+  }
+  /* Switching plans is a direct interaction, even at a fixed scroll position. */
+  .fn .membership[data-switched='true'] .memberArt h2 span {
+    animation: fn-lift 0.55s var(--ease) both;
+  }
+  .fn .membership[data-switched='true'] #planFeatures ul[aria-hidden='false'] li {
     animation: benefitIn 0.5s calc(0.06s * var(--order)) var(--ease) backwards;
-  }
-  .fn .memberActions.inView {
-    animation: fn-fadeUp 0.55s 0.12s var(--ease) backwards;
   }
   /* The passes trade depth while they are separated, 275ms into the swap. */
   .fn .membership[data-switched='true'] .passFront {
@@ -529,11 +540,8 @@
   .fn .membership[data-switched='true'] .passBack {
     animation: returnPass 0.75s var(--ease);
   }
-  .fn .membership.inView .passFront .passGlint {
+  .fn .membership[data-switched='true'] .passFront .passGlint {
     animation: catchLight 1.15s var(--ease);
-  }
-  .fn .membership[data-switched='false'].inView .passBack {
-    animation: fanOpen 0.95s var(--ease) backwards;
   }
   .fn .passStage .memberPass {
     transition:

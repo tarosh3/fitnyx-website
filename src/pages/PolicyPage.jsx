@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 
@@ -8,9 +8,14 @@ export default function PolicyPage({ title, lastUpdated, children }) {
   const canonical = `${siteUrl}${location.pathname}`
   const description = `${title} for FitNyx — ${lastUpdated ? `last updated ${lastUpdated}. ` : ''}Read our official ${title.toLowerCase()} document covering data handling, user rights, and service usage.`
 
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
+  // Resolve the anchor after the lazy page mounts, including repeat clicks.
+  useLayoutEffect(() => {
+    if (!location.hash) return
+    const heading = document.getElementById(location.hash.slice(1))
+    if (!heading?.closest('.policy-content')) return
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView({ behavior: 'instant' })
+  }, [location.hash, location.key])
 
   useEffect(() => {
     document.title = `${title} · FitNyx`

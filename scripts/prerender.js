@@ -141,8 +141,8 @@ async function prerenderRoute(browser, route) {
   // the route's async data (and therefore its <Helmet>) has flushed.
   let readySelector = 'footer'
   if (route === '/') readySelector = '#hero-title'
-  else if (route === '/blog') readySelector = '.blog-list, .blog-page-title'
-  else if (route.startsWith('/blog/')) readySelector = '.blog-post-title'
+  else if (route === '/blog') readySelector = '.journal-list'
+  else if (route.startsWith('/blog/')) readySelector = '.journal-story h1'
   else if (route === '/privacy-policy' || route === '/terms-of-service' || route === '/delete-account' || route === '/help' || route === '/email-confirmed') readySelector = '.policy-title'
 
   const target = `${BASE}${route}`

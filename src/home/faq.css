@@ -296,48 +296,28 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .fn #faq.inView h2 > span {
-    animation: fn-rise 0.72s var(--ease) backwards;
+  .fn .faqHeading h2 > span {
+    animation: fn-rise 0.53s ease-out calc(-1s * var(--reveal, 1)) both paused;
   }
-  .fn #faq.inView h2 > span + span {
-    animation-delay: 0.08s;
+  .fn .faqHeading h2 > span + span {
+    animation-delay: calc(0.12s - 1s * var(--reveal, 1));
   }
-  .fn .faqRow.inView {
-    animation: fn-fadeUp 0.55s calc(0.045s * var(--i)) var(--ease) backwards;
+  .fn .faqRow,
+  .fn .faqSupport {
+    animation: fn-fadeUp 1s ease-out calc(-1s * var(--reveal, 1)) both paused;
   }
-  .fn .faqSupport.inView {
-    animation: fn-fadeUp 0.55s var(--ease) backwards;
-  }
-  .fn #faq.inView .ropeCurve {
+  /* The lit stroke follows the grip down to the dot. Only then bring up
+     the floor, which also reveals the rope's contact shadow. */
+  .fn .ropeCurve {
     stroke-dasharray: 1;
-    animation: ropeDraw 0.92s 0.1s cubic-bezier(0.38, 0.1, 0.14, 1) backwards;
+    stroke-dashoffset: max(0, 1 - var(--reveal, 1) * 1.24);
+    opacity: min(1, var(--reveal, 1) * 10);
   }
-  .fn #faq.inView .ropeDot {
+  .fn .ropeDot {
     transform-origin: 570px 1085px;
-    animation: ropeFinish 0.32s 0.88s var(--ease) backwards;
+    transform: scale(clamp(0, var(--reveal, 1) * 7 - 5.5, 1));
   }
-  .fn #faq.inView .ropeFloor {
-    animation: ropeLight 0.55s 0.89s ease-out backwards;
-  }
-}
-@keyframes ropeDraw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes ropeFinish {
-  from {
-    transform: scale(0);
-  }
-}
-@keyframes ropeLight {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+  .fn .ropeFloor {
+    opacity: clamp(0, var(--reveal, 1) * 7 - 6, 1);
   }
 }

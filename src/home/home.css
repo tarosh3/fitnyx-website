@@ -276,6 +276,13 @@
 }
 .fn .hero {
   --slide-duration: 6s;
+  --cut: 1.05s cubic-bezier(0.65, 0, 0.16, 1);
+  --direction: 1;
+  /* A 12 degree rake, shared by the shutter and its leading edge. */
+  --rake: 21.26svh;
+  --start: calc(100% + var(--rake));
+  --end: 0%;
+  --anchor: 100%;
   position: sticky;
   top: 0;
   overflow: hidden;
@@ -283,6 +290,12 @@
   background: #101110;
   pointer-events: auto;
   isolation: isolate;
+}
+.fn .hero[data-direction='-1'] {
+  --direction: -1;
+  --start: 0%;
+  --end: calc(100% + var(--rake));
+  --anchor: 0%;
 }
 .fn .camera,
 .fn .shot,
@@ -300,15 +313,76 @@
 }
 .fn .shot {
   overflow: hidden;
-  opacity: 0;
-  /* Keep the outgoing photo behind the diagonal reveal. */
-  transition: opacity 0.25s 0.65s;
+  visibility: hidden;
 }
 .fn .shot.active {
-  opacity: 1;
+  visibility: visible;
   z-index: 1;
-  transition: none;
-  animation: fn-reveal 0.9s var(--ease);
+}
+.fn .hero[data-direction] .shot.active {
+  animation: heroShutter var(--cut) backwards;
+}
+.fn .hero[data-direction] .shot.active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform-origin: top left;
+  background: linear-gradient(
+    to right,
+    #7af2b995 0 2px,
+    #7af2b921 2px 3%,
+    transparent 3% 3.6%,
+    #ffffff14 3.6% 5%,
+    transparent 5%
+  );
+  animation: heroEdge var(--cut) both;
+}
+.fn .shot.leaving {
+  animation: heroRetreat var(--cut) both;
+}
+@keyframes heroShutter {
+  from {
+    clip-path: polygon(
+      var(--anchor) 0,
+      var(--start) 0,
+      calc(var(--start) - var(--rake)) 100%,
+      var(--anchor) 100%
+    );
+  }
+  to {
+    clip-path: polygon(
+      var(--anchor) 0,
+      var(--end) 0,
+      calc(var(--end) - var(--rake)) 100%,
+      var(--anchor) 100%
+    );
+  }
+}
+@keyframes heroEdge {
+  from,
+  to {
+    opacity: 0;
+  }
+  from {
+    transform: translateX(var(--start)) skewX(-12deg) scaleX(var(--direction));
+  }
+  25%,
+  65% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(var(--end)) skewX(-12deg) scaleX(var(--direction));
+  }
+}
+@keyframes heroRetreat {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: hidden;
+    transform: translateX(calc(-4% * var(--direction))) scale(1.09);
+  }
 }
 .fn .shot img {
   object-fit: cover;
@@ -318,8 +392,19 @@
   transition: translate 0.85s ease-out;
   translate: var(--mx, 0px) var(--my, 0px);
 }
-.fn .shot.active img {
-  animation: heroDrift var(--slide-duration) ease-out both;
+.fn .shot:is(.active, .leaving) img {
+  animation: heroDrift var(--slide-duration) ease-out both
+    var(--autoplay, running);
+}
+.fn .hero[data-direction] .shot.active img {
+  animation:
+    heroDrift var(--slide-duration) ease-out both var(--autoplay, running),
+    heroSettle 1.3s cubic-bezier(0.35, 0, 0.12, 1) backwards;
+}
+@keyframes heroSettle {
+  from {
+    scale: 1.13;
+  }
 }
 @keyframes heroDrift {
   from {
@@ -344,6 +429,7 @@
   position: absolute;
   top: 50.5%;
   left: var(--gutter);
+  right: var(--gutter);
   translate: 0 -50%;
   transform: translateY(calc(-18% * var(--scroll, 0)));
   opacity: calc(1 - 1.65 * var(--scroll, 0));
@@ -355,7 +441,7 @@
 .fn .timing small,
 .fn legend {
   font:
-    650 clamp(11px, 0.82vw, 15px)/1.3 Inter,
+    650 clamp(11px, 0.82vw, 15px) / 1.3 Inter,
     sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -392,7 +478,9 @@
   line-height: 0.995;
 }
 .fn h1 span {
+  position: relative;
   display: block;
+  white-space: nowrap;
   overflow: hidden;
   padding-right: 0.32em;
   margin-right: -0.32em;
@@ -415,8 +503,44 @@
 }
 .fn .lead p {
   max-width: 23.6em;
+  min-height: 2lh;
   animation: fn-fadeUp 0.8s 0.18s var(--ease) both;
   color: #eee;
+}
+.fn .campaign [aria-hidden] {
+  position: absolute;
+  left: 0;
+}
+.fn .hero[data-direction] h1 b {
+  animation: headlineIn 0.76s cubic-bezier(0.62, 0, 0.15, 1) 0.08s both;
+}
+.fn .hero[data-direction] h1 b[aria-hidden] {
+  animation-name: headlineOut;
+}
+.fn .hero[data-direction] h1 span + span b {
+  animation-delay: 0.16s;
+}
+.fn .hero[data-direction] .lead p {
+  animation: fn-fadeUp 0.58s var(--ease) 0.41s both;
+}
+.fn .hero[data-direction] .lead p[aria-hidden] {
+  animation: captionOut 0.3s ease-in both;
+}
+@keyframes headlineIn {
+  from {
+    translate: 0 calc(110% * var(--direction));
+  }
+}
+@keyframes headlineOut {
+  to {
+    translate: 0 calc(-110% * var(--direction));
+  }
+}
+@keyframes captionOut {
+  to {
+    opacity: 0;
+    translate: 0 -12px;
+  }
 }
 .fn .heroFoot {
   position: absolute;
@@ -455,11 +579,12 @@
 }
 .fn .slideClock circle {
   stroke-dasharray: 1;
-  animation: slideProgress var(--slide-duration) linear both;
+  animation: slideProgress var(--slide-duration) linear both
+    var(--autoplay, running);
 }
-.fn .hero[data-playing='false'] :is(.slideClock circle, .shot.active img),
-body:has(dialog[open], .fn header.opened) .fn .hero :is(.slideClock circle, .shot.active img) {
-  animation-play-state: paused;
+.fn .hero[data-playing='false'],
+body:has(dialog[open], .fn header.opened) .fn .hero {
+  --autoplay: paused;
 }
 @keyframes slideProgress {
   from {
@@ -480,18 +605,23 @@ body:has(dialog[open], .fn header.opened) .fn .hero :is(.slideClock circle, .sho
   opacity: 0.7;
 }
 .fn .ticks {
+  position: relative;
   gap: 4px;
 }
 .fn .ticks i {
   height: 8px;
   width: 1px;
   background: #ffffff80;
-  transition: height 0.4s;
 }
-.fn .ticks i:nth-child(6n + 1) {
+.fn .ticks i:nth-child(4n + 1) {
   height: 14px;
 }
-.fn .ticks .lit.lit {
+.fn .ticks::before {
+  content: '';
+  position: absolute;
+  left: var(--position);
+  translate: -50% 0;
+  transition: left 0.8s cubic-bezier(0.65, 0, 0.16, 1);
   background: var(--mint);
   height: 24px;
   width: 2px;
@@ -617,7 +747,6 @@ body:has(dialog[open], .fn header.opened) .fn .hero :is(.slideClock circle, .sho
   translate: -50% -50%;
   font-size: 38vw;
   opacity: 0.052;
-  animation: fn-fadeUp 0.8s var(--ease);
   pointer-events: none;
 }
 .fn .phone-canvas {
@@ -653,8 +782,17 @@ body:has(dialog[open], .fn header.opened) .fn .hero :is(.slideClock circle, .sho
 .fn :is(.tone1, .tone3) .narration {
   left: 9%;
 }
-.fn .narration > div {
-  animation: fn-fadeUp 0.55s var(--ease);
+@media (prefers-reduced-motion: no-preference) {
+  .fn .product {
+    --chapter: min(clamp(0, (var(--enter, 1) - 0.58) * 3, 1), 1 - var(--turn, 0) * 1.65);
+  }
+  .fn .underprint {
+    opacity: calc(0.052 * var(--chapter));
+  }
+  .fn .narration > div {
+    opacity: var(--chapter);
+    translate: 0 calc(24px * (1 - var(--chapter)));
+  }
 }
 .fn .narration .bars {
   color: var(--accent);
@@ -1293,6 +1431,37 @@ body:has(.fn dialog[open]) {
     line-height: 1.3;
   }
 }
+/* These frames have very little headroom above the athlete. */
+.fn .shot:is(.ascent, .waves) img {
+  top: clamp(44px, 7svh, 80px);
+  object-position: 80% 0%;
+  transform-origin: 75% 12%;
+  mask-image: linear-gradient(transparent, black 9%);
+}
+@media (orientation: portrait) {
+  .fn .shot.guard img {
+    object-position: 89% 25%;
+  }
+  .fn .shot:is(.ascent, .waves) img {
+    top: 48px;
+    object-position: 86% 0%;
+    height: 65%;
+    mask-image: linear-gradient(transparent, black 9%, black 65%, transparent);
+  }
+}
+@media (max-width: 680px) and (orientation: landscape) {
+  .fn .hero .shot img {
+    height: 100%;
+    object-position: 82% 12%;
+    mask-image: linear-gradient(transparent, black 9%);
+  }
+  .fn .hero .shot:is(.ascent, .waves) img {
+    object-position: 80% 0%;
+  }
+  .fn .lead p {
+    max-width: 23.6em;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .fn {
     scroll-behavior: auto;
@@ -1324,10 +1493,6 @@ body:has(.fn dialog[open]) {
   }
 }
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-  .fn .narration {
-    opacity: clamp(0, calc(2.7 - var(--turn) * 6), 1);
-    transition: opacity 0.16s;
-  }
   .fn .product:has(canvas) .narration {
     transform: translateX(calc(var(--turn) * 12%));
   }
@@ -1468,20 +1633,20 @@ body:has(.fn dialog[open]) {
     transform: translateX(calc(-18vw * var(--approach, 0)));
     opacity: calc(1 - var(--approach, 0) * 1.3);
   }
-  .fn .closeupCopy.inView h2 span {
-    animation: fn-rise 0.72s var(--ease) backwards;
+  .fn .closeupCopy h2 span {
+    animation: fn-rise 0.72s ease-out calc(-1s * var(--reveal, 1)) both paused;
   }
-  .fn .closeupCopy.inView h2 span + span {
-    animation-delay: 0.1s;
+  .fn .closeupCopy h2 span + span {
+    animation-delay: calc(0.22s - 1s * var(--reveal, 1));
   }
-  .fn .closeupCopy .access.inView {
-    animation: fn-reveal 0.58s 0.12s var(--ease) backwards;
+  .fn .closeupCopy .access {
+    animation: fn-reveal 0.84s ease-out calc(-1s * var(--reveal, 1)) backwards paused;
   }
-  .fn .closeupCopy .access.inView:focus-visible {
-    animation: none;
+  .fn .closeupCopy .access svg {
+    animation: fn-arrowIn 0.42s ease-out calc(0.58s - 1s * var(--reveal, 1)) both paused;
   }
-  .fn .closeupCopy .access.inView svg {
-    animation: fn-arrowIn 0.48s 0.38s var(--ease) backwards;
+  .fn :is(.memberSelector, .memberActions, .faqRow, .faqSupport, .closeupCopy .access):focus-within {
+    --reveal: 1 !important;
   }
   @keyframes fn-arrowIn {
     from {
@@ -1489,24 +1654,13 @@ body:has(.fn dialog[open]) {
       translate: -65% 65%;
     }
   }
-  .fn .closeup.inView img {
-    animation: fn-settle 1.8s var(--ease);
+  .fn .closeup img {
+    animation: fn-chalk 1s linear calc(-1s * var(--reveal, 1)) both paused;
   }
-  /* Let the hands settle with the scroll. The masked frame stays still. */
-  @supports (animation-timeline: view()) {
-    .fn .closeup picture {
-      view-timeline-name: --chalk;
-    }
-    .fn .closeup.inView img {
-      animation: fn-chalk linear both;
-      animation-timeline: --chalk;
-      animation-range: entry 0% exit 100%;
-    }
-    @keyframes fn-chalk {
-      0% { transform: translateY(-4%) scale(1.12); }
-      55% { transform: none; }
-      100% { transform: translateY(3%) scale(1.07); }
-    }
+  @keyframes fn-chalk {
+    0% { transform: translateY(-4%) scale(1.12); }
+    55% { transform: none; }
+    100% { transform: translateY(3%) scale(1.07); }
   }
   @keyframes fn-rise {
     from {
@@ -1515,11 +1669,6 @@ body:has(.fn dialog[open]) {
     }
     to {
       clip-path: inset(0 0 -10%);
-    }
-  }
-  @keyframes fn-settle {
-    from {
-      transform: scale(1.1);
     }
   }
 }
@@ -1572,7 +1721,8 @@ body:has(.fn dialog[open]) {
   }
 }
 @media (max-width: 349px) {
-  .fn .ticks i {
+  .fn .ticks i,
+  .fn .ticks::before {
     display: none;
   }
   .fn .ticks::after {

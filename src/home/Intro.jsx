@@ -55,7 +55,10 @@ function Frame({ name, priority }) {
   const path = '/home/intro/' + name
   return (
     <picture>
-      <source media="(max-aspect-ratio: 1/1)" srcSet={path + '-portrait.webp'} />
+      <source
+        media="(max-aspect-ratio: 1/1)"
+        srcSet={path + '-portrait.webp'}
+      />
       <img src={path + '.webp'} fetchPriority={priority} alt="" />
     </picture>
   )
@@ -65,8 +68,8 @@ export default function Intro({ onDone }) {
   const root = useRef(null)
   const sound = useRef(null)
   const [ready, setReady] = useState(false)
-  // off: the browser is holding audio back until the visitor asks for it
-  const [audio, setAudio] = useState('off')
+  const [audio, setAudio] = useState('starting')
+  const soundOn = audio === 'on' || audio === 'starting'
 
   useEffect(() => {
     const node = root.current
@@ -81,6 +84,15 @@ export default function Intro({ onDone }) {
       img.decode(),
     )
     const player = (sound.current = createSound())
+    // Ask for audio while the images load. A blocked autoplay attempt is
+    // different from the visitor deliberately muting the intro.
+    player.unlock().then((allowed) => {
+      if (!live) return
+      setAudio((value) => {
+        if (value !== 'starting') return value
+        return allowed ? 'on' : 'blocked'
+      })
+    })
     Promise.race([
       Promise.allSettled([
         document.fonts.load('1em Anton'),
@@ -88,13 +100,9 @@ export default function Intro({ onDone }) {
         ...frames,
       ]),
       new Promise((done) => setTimeout(done, 2500)),
-    ])
-      .then(() => player.unlock())
-      .then((allowed) => {
-        if (!live) return
-        if (allowed) setAudio('on')
-        setReady(allowed ? 'sound' : 'silent')
-      })
+    ]).then(() => {
+      if (live) setReady(true)
+    })
 
     return () => {
       live = false
@@ -132,19 +140,25 @@ export default function Intro({ onDone }) {
     )
   }
   useEffect(() => {
-    if (ready === 'sound') playInSync()
-  }, [ready])
+    if (!ready || audio !== 'on') return
+    let live = true
+    sound.current.loaded.then(() => {
+      if (live) playInSync()
+    })
+    return () => {
+      live = false
+    }
+  }, [ready, audio])
 
   async function toggleSound() {
-    if (audio !== 'off') {
-      sound.current.mute(audio === 'on')
-      return setAudio(audio === 'on' ? 'muted' : 'on')
+    if (soundOn) {
+      sound.current.mute(true)
+      return setAudio('muted')
     }
-    await sound.current.loaded
-    if (!(await sound.current.unlock()) || !root.current) return
-    // Give them the whole film, from the top.
-    for (const animation of film()) animation.currentTime = 0
-    playInSync()
+    // Resume in the gesture itself, then join at the current frame.
+    const player = sound.current
+    if (!(await player.unlock()) || !root.current) return
+    player.mute(false)
     setAudio('on')
   }
 
@@ -161,7 +175,7 @@ export default function Intro({ onDone }) {
         animation.currentTime = cue
         jumped = true
       }
-    if (jumped && audio !== 'off') playInSync()
+    if (jumped && audio === 'on') playInSync()
   }
   useEffect(() => {
     const key = (e) => {
@@ -175,6 +189,10 @@ export default function Intro({ onDone }) {
     <div
       ref={root}
       className={'intro' + (ready ? ' playing' : '')}
+      onClick={(event) => {
+        if (audio === 'blocked' && !event.target.closest('button'))
+          toggleSound()
+      }}
       onAnimationEnd={(e) => {
         // The page is only touched once everything has stopped moving.
         if (e.target.classList.contains('introEdge')) {
@@ -247,14 +265,14 @@ export default function Intro({ onDone }) {
       </div>
       <div className="introControls">
         <button
-          className={audio === 'off' ? 'introAsk' : ''}
+          className={audio === 'blocked' ? 'introAsk' : ''}
           onClick={toggleSound}
         >
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
             <path d="M3 7.5h3L10.5 4v12L6 12.5H3z" fill="currentColor" />
             <path
               d={
-                audio === 'on'
+                soundOn
                   ? 'M13 7.5q2 2.5 0 5M15.3 5.2q4 4.8 0 9.6'
                   : 'M13.5 8l4 4m0-4l-4 4'
               }
@@ -264,11 +282,7 @@ export default function Intro({ onDone }) {
               strokeLinecap="round"
             />
           </svg>
-          {audio === 'off'
-            ? 'Play with sound'
-            : audio === 'on'
-              ? 'Mute'
-              : 'Unmute'}
+          {audio === 'blocked' ? 'Tap for sound' : soundOn ? 'Mute' : 'Unmute'}
         </button>
         <button onClick={skip}>Skip intro</button>
       </div>

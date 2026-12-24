@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link, Navigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { getPost, getAllPosts } from '../data/posts'
+import { cachedPosts, getPost, getAllPosts } from '../data/posts'
+
+import { Arrow } from '../home/ui'
+import { Cover, Meta, SectionTitle, StoryList } from '../journal/Stories'
+import { coverFor } from '../journal/covers'
+import Reader from '../journal/Reader'
 
 export default function BlogPost() {
   const { slug } = useParams()
-  const [post, setPost] = useState(undefined)
-  const [all, setAll] = useState([])
+  return <Article key={slug} slug={slug} />
+}
+function Article({ slug }) {
+  const [all, setAll] = useState(cachedPosts)
+  const [post, setPost] = useState(() => all.find((item) => item.slug === slug))
 
   useEffect(() => {
     let cancelled = false
@@ -15,14 +23,23 @@ export default function BlogPost() {
       setPost(p)
       setAll(list)
     })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [slug])
 
   useEffect(() => {
     if (post && post.title) document.title = `${post.title} · FitNyx Insights`
   }, [post])
 
-  if (post === undefined) return <div className="blog-post"><div className="blog-post-inner"><p className="muted">Loading...</p></div></div>
+  if (post === undefined)
+    return (
+      <main className="fn journal">
+        <div className="journal-loading" role="status">
+          Loading article…
+        </div>
+      </main>
+    )
   if (post === null) return <Navigate to="/blog" replace />
 
   const siteUrl = 'https://fitnyx.in'
@@ -31,9 +48,7 @@ export default function BlogPost() {
   const prev = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null
   const next = idx > 0 ? all[idx - 1] : null
 
-  const dateLabel = new Date(post.date).toLocaleDateString('en-US', {
-    month: 'long', day: 'numeric', year: 'numeric',
-  })
+  const socialImage = new URL(coverFor(post), siteUrl).href
 
   return (
     <>
@@ -45,96 +60,86 @@ export default function BlogPost() {
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.excerpt} />
         <meta property="og:url" content={url} />
-        <meta property="og:image" content={post.cover || `${siteUrl}/og-image.png`} />
+        <meta property="og:image" content={socialImage} />
         <meta property="og:site_name" content="FitNyx" />
         <meta property="article:published_time" content={post.date} />
-        <meta property="article:author" content={post.author?.name || 'FitNyx'} />
+        <meta
+          property="article:author"
+          content={post.author?.name || 'FitNyx'}
+        />
         {post.tags.map((t) => (
           <meta property="article:tag" content={t} key={t} />
         ))}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={post.title} />
         <meta name="twitter:description" content={post.excerpt} />
-        <meta name="twitter:image" content={post.cover || `${siteUrl}/og-image.png`} />
-        <script type="application/ld+json">{JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'BlogPosting',
-          headline: post.title,
-          description: post.excerpt,
-          datePublished: post.date,
-          dateModified: post.date,
-          image: post.cover || `${siteUrl}/og-image.png`,
-          author: { '@type': 'Person', name: post.author?.name || 'FitNyx' },
-          publisher: {
-            '@type': 'Organization',
-            name: 'FitNyx',
-            url: siteUrl,
-            logo: { '@type': 'ImageObject', url: `${siteUrl}/favicon.png` },
-          },
-          mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-          keywords: post.tags.join(', '),
-        })}</script>
+        <meta name="twitter:image" content={socialImage} />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: post.title,
+            description: post.excerpt,
+            datePublished: post.date,
+            dateModified: post.date,
+            image: socialImage,
+            author: { '@type': 'Person', name: post.author?.name || 'FitNyx' },
+            publisher: {
+              '@type': 'Organization',
+              name: 'FitNyx',
+              url: siteUrl,
+              logo: { '@type': 'ImageObject', url: `${siteUrl}/favicon.png` },
+            },
+            mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+            keywords: post.tags.join(', '),
+          })}
+        </script>
       </Helmet>
 
-      <article className="blog-post">
-        <div className="blog-post-inner">
-          <Link to="/blog" className="blog-post-back">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-            All insights
-          </Link>
-
-          <header className="blog-post-head">
-            <div className="blog-post-meta">
-              {post.tags.map((t) => (
-                <span className="blog-tag" key={t}>{t}</span>
-              ))}
-              <span className="blog-post-date">{dateLabel}</span>
-              <span className="blog-post-read">· {post.readMinutes} min read</span>
-            </div>
-            <h1 className="blog-post-title">{post.title}</h1>
-            <p className="blog-post-excerpt">{post.excerpt}</p>
-            {post.author && (
-              <div className="blog-post-author">
-                <span className="blog-post-author-avatar">{post.author.name.charAt(0)}</span>
-                <div>
-                  <span className="blog-post-author-name">{post.author.name}</span>
-                  <span className="blog-post-author-role">{post.author.role}</span>
-                </div>
-              </div>
-            )}
-          </header>
-
-          {post.cover && (
-            <div className="blog-post-cover">
-              <img src={post.cover} alt={post.title} loading="lazy" />
-            </div>
-          )}
-
-          <div className="blog-post-body" dangerouslySetInnerHTML={{ __html: post.content }} />
-
-          {(prev || next) && (
-            <nav className="blog-post-nav" aria-label="More posts">
-              <span className="blog-post-nav-eyebrow">More insights</span>
-              <div className="blog-post-nav-row">
-                {prev && (
-                  <Link to={`/blog/${prev.slug}`} className="blog-post-nav-link blog-post-nav-link--prev">
-                    <span className="blog-post-nav-lbl">← Previous</span>
-                    <span className="blog-post-nav-title">{prev.title}</span>
-                  </Link>
-                )}
-                {next && (
-                  <Link to={`/blog/${next.slug}`} className="blog-post-nav-link blog-post-nav-link--next">
-                    <span className="blog-post-nav-lbl">Next →</span>
-                    <span className="blog-post-nav-title">{next.title}</span>
-                  </Link>
+      <main className="fn journal journal-story" id="main-content">
+        <article>
+          <div className="journal-shell">
+            <Link to="/blog" className="journal-back">
+              <Arrow angle={180} size={18} />
+              The Journal
+            </Link>
+            <div className="journal-opening">
+              <div className="journal-intro">
+                <Meta post={post} />
+                <h1 data-long={post.title.length > 52}>{post.title}</h1>
+                <p>{post.excerpt}</p>
+                {post.author?.name && (
+                  <div className="journal-byline">
+                    <span>{post.author.name.charAt(0)}</span>
+                    <div>
+                      {post.author.name}
+                      <small>{post.author.role}</small>
+                    </div>
+                  </div>
                 )}
               </div>
-            </nav>
-          )}
-        </div>
-      </article>
+              <div className="journal-portrait">
+                <Cover priority post={post} />
+              </div>
+            </div>
+          </div>
+          <Reader content={post.content} />
+        </article>
+        {(prev || next) && (
+          <nav
+            className="journal-shell journal-continue"
+            aria-label="More articles"
+          >
+            <div className="journal-tools">
+              <SectionTitle>Keep reading</SectionTitle>
+              <Link to="/blog" className="journal-back">
+                All articles <Arrow angle={-45} size={18} />
+              </Link>
+            </div>
+            <StoryList posts={[prev, next].filter(Boolean)} />
+          </nav>
+        )}
+      </main>
     </>
   )
 }
