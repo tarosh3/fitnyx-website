@@ -2,12 +2,17 @@ import { useEffect, useState } from 'react'
 import MissingPage from './StatusPage'
 import { useParams, Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { cachedPosts, getPost, getAllPosts } from '../data/posts'
+import {
+  cachedPosts,
+  embeddedPost,
+  getAllPosts,
+  getPost,
+} from '../data/posts'
 
 import { Arrow } from '../home/ui'
-import { Cover, Meta, SectionTitle, StoryList } from '../journal/Stories'
+import { SectionTitle, StoryList } from '../journal/Stories'
 import { coverFor } from '../journal/covers'
-import Reader from '../journal/Reader'
+import Story from '../journal/Story'
 
 export default function BlogPost() {
   const { slug } = useParams()
@@ -15,9 +20,13 @@ export default function BlogPost() {
 }
 function Article({ slug }) {
   const [all, setAll] = useState(cachedPosts)
-  const [post, setPost] = useState(() => all.find((item) => item.slug === slug))
+  const [post, setPost] = useState(
+    () => all.find((item) => item.slug === slug) || embeddedPost(slug),
+  )
 
   useEffect(() => {
+    // The page template is made from a stand-in article (scripts/prerender.js).
+    if (window.__PRERENDER__) return
     let cancelled = false
     Promise.all([getPost(slug), getAllPosts()]).then(([p, list]) => {
       if (cancelled) return
@@ -102,34 +111,7 @@ function Article({ slug }) {
         id="main-content"
         tabIndex={-1}
       >
-        <article>
-          <div className="journal-shell">
-            <Link to="/blog" className="journal-back">
-              <Arrow angle={180} size={18} />
-              The Journal
-            </Link>
-            <div className="journal-opening">
-              <div className="journal-intro">
-                <Meta post={post} />
-                <h1 data-long={post.title.length > 52}>{post.title}</h1>
-                <p>{post.excerpt}</p>
-                {post.author?.name && (
-                  <div className="journal-byline">
-                    <span>{post.author.name.charAt(0)}</span>
-                    <div>
-                      {post.author.name}
-                      <small>{post.author.role}</small>
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div className="journal-portrait">
-                <Cover priority post={post} />
-              </div>
-            </div>
-          </div>
-          <Reader content={post.content} />
-        </article>
+        <Story post={post} />
         {(prev || next) && (
           <nav
             className="journal-shell journal-continue"

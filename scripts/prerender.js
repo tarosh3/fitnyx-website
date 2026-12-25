@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 // Prerenders SPA routes to static HTML so crawlers (Bing, social, AI bots) see real markup.
-// Runs after `vite build` and `generate-sitemap.js`.
+// Runs after `vite build`.
 // - Spins up a local sirv server on dist/
 // - Visits each route with puppeteer, waits for content, captures full HTML
 // - Writes dist/<route>/index.html (resolves on Vercel/static hosts)
 //
-// Configure routes via STATIC_ROUTES + by reading slugs from src/data/blogPosts.js + Supabase if configured.
+// Configure routes via STATIC_ROUTES. Articles are not among them: api/article.js fills
+// dist/article-template.html on request, so a new post needs no build.
 // Set PRERENDER=false to skip (e.g. in fast dev builds).
 
 import { writeFileSync, mkdirSync, readFileSync, existsSync, rmSync } from 'node:fs'
 import { resolve, dirname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
 import sirv from 'sirv'
+import { placeholder } from '../server/page.js'
 
 // Pick the right puppeteer + chromium combo for the host:
 // - Vercel / Lambda: puppeteer-core + @sparticuz/chromium (Linux x64 binary with bundled libs)
@@ -59,33 +61,8 @@ const STATIC_ROUTES = [
   '/about',
   '/email-confirmed',
   '/404.html',
+  '/article-template.html',
 ]
-
-async function loadBlogSlugs() {
-  const slugs = new Set()
-  const url = process.env.VITE_SUPABASE_URL
-  const key = process.env.VITE_SUPABASE_ANON_KEY
-  if (url && key) {
-    try {
-      const res = await fetch(`${url}/rest/v1/posts?select=slug&published=eq.true`, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` },
-      })
-      if (res.ok) {
-        const rows = await res.json()
-        rows.forEach((r) => slugs.add(r.slug))
-      }
-    } catch (e) {
-      console.warn('[prerender] supabase slug fetch failed:', e.message)
-    }
-  }
-  try {
-    const mod = await import(pathToFileURL(resolve(__dirname, '..', 'src', 'data', 'blogPosts.js')).href)
-    mod.blogPosts.forEach((p) => slugs.add(p.slug))
-  } catch (e) {
-    console.warn('[prerender] fallback slugs failed:', e.message)
-  }
-  return Array.from(slugs)
-}
 
 function startServer(templateHtml) {
   // Serve dist/ assets normally, but for ANY route path (HTML request) always
@@ -117,6 +94,9 @@ async function prerenderRoute(browser, route) {
   await page.setUserAgent('Mozilla/5.0 (compatible; FitNyxPrerender/1.0)')
   await page.setViewport({ width: 1280, height: 900 })
   await page.evaluateOnNewDocument(() => { window.__PRERENDER__ = true })
+  // api/article.js puts the real article in place of these.
+  if (route === '/article-template.html')
+    await page.evaluateOnNewDocument((post) => { window.__POST__ = post }, placeholder)
 
   page.on('pageerror', (err) => console.warn(`[prerender][${route}] pageerror:`, err.message))
 
@@ -145,13 +125,13 @@ async function prerenderRoute(browser, route) {
   let readySelector = 'footer'
   if (route === '/') readySelector = '#hero-title'
   else if (route === '/blog') readySelector = '.journal-list'
-  else if (route.startsWith('/blog/')) readySelector = '.journal-story h1'
+  else if (route === '/article-template.html') readySelector = '.journal-story h1'
   else if (route === '/about') readySelector = '.about-intro h1'
   else if (route === '/help' || route === '/filo') readySelector = '.support h1'
   else if (route === '/privacy-policy' || route === '/terms-of-service' || route === '/delete-account') readySelector = '.policy-title'
   else if (route === '/email-confirmed' || route === '/404.html') readySelector = '.status-screen h1'
 
-  const target = `${BASE}${route}`
+  const target = `${BASE}${route === '/article-template.html' ? '/blog/' + placeholder.slug : route}`
   try {
     await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 25000 })
     await page.waitForFunction(
@@ -169,7 +149,7 @@ async function prerenderRoute(browser, route) {
         const t = document.title || ''
         if (r === '/') return /fitnyx/i.test(t) && /(coach|planner|fitness)/i.test(t)
         if (r === '/blog') return /insight|blog/i.test(t)
-        if (r.startsWith('/blog/')) return /insights/i.test(t) && t.length > 30 && !/coach,\s*workout/i.test(t)
+        if (r === '/article-template.html') return t.startsWith('%%TITLE%%')
         if (r === '/privacy-policy') return /privacy/i.test(t)
         if (r === '/terms-of-service') return /terms/i.test(t)
         if (r === '/delete-account') return /delete/i.test(t)
@@ -247,8 +227,9 @@ async function prerenderRoute(browser, route) {
 }
 
 async function writeRouteHtml(route, html) {
-  if (route === '/404.html') {
-    writeFileSync(join(distDir, '404.html'), html)
+  if (route.endsWith('.html')) {
+    writeFileSync(join(distDir, route), html)
+    console.log(`[prerender]  ✓ dist${route}`)
     return
   }
   let outDir
@@ -269,11 +250,7 @@ async function main() {
     process.exit(1)
   }
 
-  const slugs = await loadBlogSlugs()
-  const routes = [
-    ...STATIC_ROUTES,
-    ...slugs.map((s) => `/blog/${s}`),
-  ]
+  const routes = STATIC_ROUTES
   console.log(`[prerender] ${routes.length} routes`)
 
   // Clean any stale per-route subdirs from a prior run so sirv falls back to
@@ -286,6 +263,8 @@ async function main() {
 
   // Read pristine template ONCE before any prerender writes.
   const templateHtml = readFileSync(join(distDir, 'index.html'), 'utf8')
+  // The private draft page starts from it (see vercel.json).
+  writeFileSync(join(distDir, 'app.html'), templateHtml)
 
   const server = await startServer(templateHtml)
   const browser = await launchBrowser()

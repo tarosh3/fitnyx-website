@@ -7,21 +7,7 @@
 
 import { supabase, supabaseEnabled } from '../lib/supabaseClient'
 import { blogPosts as fallback } from './blogPosts'
-
-function normalize(row) {
-  return {
-    id: row.id,
-    slug: row.slug,
-    title: row.title,
-    excerpt: row.excerpt || '',
-    date: row.date,
-    readMinutes: row.read_minutes || 5,
-    tags: row.tags || [],
-    cover: row.cover_url || null,
-    author: { name: row.author_name || 'FitNyx', role: row.author_role || '' },
-    content: row.content_html || '',
-  }
-}
+import { normalize } from './normalize'
 
 let cache = null
 let cacheAt = 0
@@ -53,15 +39,24 @@ export async function getAllPosts() {
   return cache
 }
 
+// The server puts the article in the page itself, so it shows at once.
+export function embeddedPost(slug) {
+  const post = window.__POST__
+  return post?.slug === slug ? post : undefined
+}
+
+/** The article, or null once we know it isn't published. */
 export async function getPost(slug) {
-  if (supabaseEnabled) {
-    const { data } = await supabase
-      .from('posts')
-      .select('*')
-      .eq('slug', slug)
-      .eq('published', true)
-      .maybeSingle()
-    if (data) return normalize(data)
-  }
-  return fallback.find((p) => p.slug === slug) || null
+  const spare = embeddedPost(slug) || fallback.find((p) => p.slug === slug)
+  if (!supabaseEnabled) return spare || null
+  const { data, error } = await supabase
+    .from('posts')
+    .select('*')
+    .eq('slug', slug)
+    .eq('published', true)
+    .maybeSingle()
+  if (data) return normalize(data)
+  if (error) return spare || null
+  // The built-in articles stand in only while the blog has no posts of its own.
+  return (await getAllPosts()).find((p) => p.slug === slug) || null
 }

@@ -16,6 +16,7 @@ document.head.querySelectorAll([
   'meta[name^="twitter:"]',
   'meta[property^="og:"]',
   'meta[property^="article:"]',
+  'script[type="application/ld+json"]',
 ].join(',')).forEach((tag) => tag.remove())
 
 createRoot(document.getElementById('root')).render(

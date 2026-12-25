@@ -15,6 +15,7 @@ const Blog = lazy(() => import('./pages/Blog'))
 const BlogPost = lazy(() => import('./pages/BlogPost'))
 const About = lazy(() => import('./pages/About'))
 const Filo = lazy(() => import('./pages/Filo'))
+const BlogDraft = lazy(() => import('./pages/BlogDraft'))
 const Help = lazy(() => import('./pages/Help'))
 const MissingPage = lazy(() => import('./pages/StatusPage'))
 const EmailConfirmed = lazy(() => import('./pages/EmailConfirmed'))
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/" element={<Home openPreReg={openPreReg} />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
+        <Route path="/blog-draft" element={<BlogDraft key={location.hash} />} />
         <Route path="/help" element={<Help key={location.key + location.hash} />} />
         <Route path="/about" element={<About open={openPreReg} />} />
         <Route path="/filo" element={<Filo open={openPreReg} />} />
