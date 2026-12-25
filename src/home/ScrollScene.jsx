@@ -158,6 +158,7 @@ export default function ScrollScene({ trackRef, features, onReady }) {
       camera.updateProjectionMatrix()
       swing = mobileViewport.matches ? 0 : camera.aspect * viewHeight * 0.225
       scale = viewHeight * (mobileViewport.matches ? 0.66 : 0.535)
+      start()
     }
 
     function animate(time) {
@@ -173,33 +174,24 @@ export default function ScrollScene({ trackRef, features, onReady }) {
       const chapter = Math.floor(position)
       const step = chapter + smoothstep(position - chapter, 0.15, 0.85)
       const targetX = -Math.cos(step * Math.PI) * swing
+      const targetRotation = -step * Math.PI * 2 - Math.atan(targetX / distance)
       const mobile = mobileViewport.matches
+      const targetY = mobile ? 0 : -0.1 - Math.sin(step * Math.PI) * 0.23
+      const targetTilt = 0.025 + Math.sin(step * Math.PI) * 0.15
       const now = time / 1000
       const elapsed = previousTime ? Math.min(now - previousTime, 0.05) : 0
       const damping = 1 - Math.exp(-(mobile ? 9 : 5) * elapsed)
 
       if (!rendered) {
         current.x = targetX
-        current.rotationY = -step * Math.PI * 2 - Math.atan(targetX / distance)
+        current.rotationY = targetRotation
       }
       current.x = lerp(current.x, targetX, damping)
-      current.y = lerp(
-        current.y,
-        mobile ? 0 : -0.1 - Math.sin(step * Math.PI) * 0.23,
-        damping,
-      )
-      current.rotationY = lerp(
-        current.rotationY,
-        -step * Math.PI * 2 - Math.atan(targetX / distance),
-        damping,
-      )
-      current.rotationX = lerp(
-        current.rotationX,
-        0.025 + Math.sin(step * Math.PI) * 0.15,
-        damping,
-      )
+      current.y = lerp(current.y, targetY, damping)
+      current.rotationY = lerp(current.rotationY, targetRotation, damping)
+      current.rotationX = lerp(current.rotationX, targetTilt, damping)
       current.rotationZ = lerp(current.rotationZ, -targetX * 0.015, damping)
-      phone.position.set(current.x, current.y + Math.sin(now / 4) * 0.025, 0)
+      phone.position.set(current.x, current.y, 0)
       phone.rotation.set(
         current.rotationX,
         current.rotationY,
@@ -236,8 +228,16 @@ export default function ScrollScene({ trackRef, features, onReady }) {
         rendered = true
         onReady(true)
       }
-      previousTime = now
-      frame = requestAnimationFrame(animate)
+      // Let the compositor handle the idle float. Only draw WebGL frames
+      // while the phone is turning or an input/texture changes.
+      const remaining = Math.max(
+        Math.abs(current.x - targetX),
+        Math.abs(current.y - targetY),
+        Math.abs(current.rotationY - targetRotation),
+        Math.abs(current.rotationX - targetTilt),
+      )
+      previousTime = remaining > 0.0005 ? now : 0
+      if (previousTime) start()
     }
 
     function start() {
@@ -258,12 +258,13 @@ export default function ScrollScene({ trackRef, features, onReady }) {
       if (viewportActive) start()
       else stop()
     })
+    window.addEventListener('scroll', start, { passive: true })
     resizeObserver.observe(viewport)
     visibilityObserver.observe(stage)
     resize()
 
     const textures = features.map(({ screen }) => {
-      const texture = imageLoader.load(`/home/screen-${screen}.webp`)
+      const texture = imageLoader.load(`/home/screen-${screen}.webp`, start)
       texture.encoding = THREE.sRGBEncoding
       texture.flipY = true
       texture.center.set(0.5, 0.5)
@@ -324,6 +325,8 @@ export default function ScrollScene({ trackRef, features, onReady }) {
     return () => {
       disposed = true
       stop()
+      onReady(false)
+      window.removeEventListener('scroll', start)
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
       canvas.removeEventListener('webglcontextlost', loseContext)

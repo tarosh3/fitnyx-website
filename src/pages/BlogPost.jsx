@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useParams, Link, Navigate } from 'react-router-dom'
+import MissingPage from './StatusPage'
+import { useParams, Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { cachedPosts, getPost, getAllPosts } from '../data/posts'
 
@@ -34,13 +35,13 @@ function Article({ slug }) {
 
   if (post === undefined)
     return (
-      <main className="fn journal">
+      <main className="fn journal" id="main-content" tabIndex={-1}>
         <div className="journal-loading" role="status">
           Loading article…
         </div>
       </main>
     )
-  if (post === null) return <Navigate to="/blog" replace />
+  if (post === null) return <MissingPage article />
 
   const siteUrl = 'https://fitnyx.in'
   const url = `${siteUrl}/blog/${post.slug}`
@@ -96,7 +97,11 @@ function Article({ slug }) {
         </script>
       </Helmet>
 
-      <main className="fn journal journal-story" id="main-content">
+      <main
+        className="fn journal journal-story"
+        id="main-content"
+        tabIndex={-1}
+      >
         <article>
           <div className="journal-shell">
             <Link to="/blog" className="journal-back">
@@ -132,7 +137,7 @@ function Article({ slug }) {
           >
             <div className="journal-tools">
               <SectionTitle>Keep reading</SectionTitle>
-              <Link to="/blog" className="journal-back">
+              <Link to="/blog#articles" className="journal-back">
                 All articles <Arrow angle={-45} size={18} />
               </Link>
             </div>

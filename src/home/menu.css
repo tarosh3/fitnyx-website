@@ -108,7 +108,25 @@
     transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
   }
 
+  /* Only the artwork needs a full-screen layer for the exit wipe.
+     Match each link's touch and focus bounds to its visible strip. */
+  .fn .lane > a {
+    display: block;
+    position: relative;
+    height: calc(var(--share) * var(--h) + var(--climb));
+  }
+  .fn .lane-blog > a {
+    height: calc(var(--share) * var(--h) + var(--climb) + 100dvh - 100svh);
+  }
+  .fn .lane > a:focus-visible {
+    outline: none;
+  }
+  .fn .lane > a:focus-visible .laneWord {
+    outline: 3px solid currentColor;
+    outline-offset: 5px;
+  }
   .fn .laneTrack {
+    pointer-events: none;
     position: absolute;
     top: var(--climb);
     left: 0;

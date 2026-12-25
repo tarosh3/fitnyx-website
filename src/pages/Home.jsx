@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigationType } from 'react-router-dom'
 import End from '../home/End'
 import Hero from '../home/Hero'
 import Intro from '../home/Intro'
@@ -20,6 +20,7 @@ const renamed = {
 
 export default function Home({ openPreReg }) {
   const { hash, key, state } = useLocation()
+  const navigation = useNavigationType()
   const reduced = useReducedMotion()
   // index.html decides before first paint, so the page never flashes up first.
   const [intro, setIntro] = useState(() =>
@@ -32,8 +33,10 @@ export default function Home({ openPreReg }) {
     // The phone menu covers the screen while the page jumps underneath it.
     document
       .getElementById(renamed[id] ?? id)
-      ?.scrollIntoView({ behavior: state?.instant ? 'instant' : 'auto' })
-  }, [hash, key, state])
+      ?.scrollIntoView({
+        behavior: navigation === 'POP' || state?.instant ? 'instant' : 'auto',
+      })
+  }, [hash, key, state, navigation])
 
   const siteUrl = 'https://fitnyx.in'
   const homeTitle = 'FitNyx — AI Fitness Coach, Workout & Diet Planner That Remembers You'

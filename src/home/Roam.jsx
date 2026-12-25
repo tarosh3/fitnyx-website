@@ -55,7 +55,11 @@ export default function Roam({ reduced }) {
     }
     update()
     addEventListener('scroll', update, { passive: true })
-    return () => removeEventListener('scroll', update)
+    addEventListener('resize', update)
+    return () => {
+      removeEventListener('scroll', update)
+      removeEventListener('resize', update)
+    }
   }, [reduced])
   useEffect(() => {
     if (!playing) return

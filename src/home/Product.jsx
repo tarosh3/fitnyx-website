@@ -62,7 +62,9 @@ export default function Product({ reduced }) {
       const step = Math.min(3, Math.max(0, y))
       setIndex(Math.round(step))
       el.style.setProperty('--step', step)
-      el.style.setProperty('--turn', Math.abs(step - Math.round(step)))
+      const turn = Math.abs(step - Math.round(step))
+      el.style.setProperty('--turn', turn)
+      el.toggleAttribute('data-turning', turn >= 0.2)
       el.style.setProperty('--enter', Math.min(1, Math.max(0, 1 + y)))
     }
     update()

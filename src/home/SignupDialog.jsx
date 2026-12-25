@@ -98,7 +98,7 @@ export default function SignupDialog({ isOpen, onClose }) {
         {saved ? (
           <>
             <p role="status">
-              You’re on the list. Check your inbox for your confirmation.
+              You’re on the list. We’ll email you when FitNyx launches.
             </p>
             <button className="access" onClick={close}>
               Back to FitNyx <Arrow />

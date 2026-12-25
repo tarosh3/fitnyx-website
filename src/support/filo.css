@@ -1,0 +1,267 @@
+.filo-hero {
+  display: grid;
+  grid-template-columns: 47% 49%;
+  justify-content: space-between;
+  align-content: center;
+  padding-block: clamp(130px, 10vw, 208px) clamp(60px, 6vw, 144px);
+  min-height: min(100svh, 1080px);
+}
+.filo-hero .filo-stage {
+  grid-row: 1/3;
+  grid-column: 2;
+  align-self: center;
+}
+.filo-intro h1 {
+  font-size: clamp(74px, 10.9vw, 194px);
+  line-height: 1.06;
+  margin: 0.15em 0 0.14em -0.015em;
+}
+.filo-intro {
+  align-self: end;
+}
+.filo-intro p {
+  max-width: 24em;
+  line-height: 1.48;
+  color: #d4d9d6;
+  font-size: clamp(17px, 1.44vw, 26px);
+}
+.filo-demo {
+  align-self: start;
+  max-width: 620px;
+  margin-top: clamp(32px, 3vw, 64px);
+}
+.filo-demo h2 {
+  font:
+    650 clamp(11px, 0.8vw, 14px)/1.4 Inter,
+    sans-serif;
+  color: var(--quiet);
+  letter-spacing: 0.11em;
+  margin: 0 0 12px;
+}
+.filo-demo [role='group'] {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.filo-demo [role='group'] button {
+  flex: auto;
+  isolation: isolate;
+  position: relative;
+  height: 46px;
+  font-size: clamp(14px, 1.08vw, 19px);
+  font-weight: 610;
+  letter-spacing: -0.02em;
+  transition: color 0.2s;
+}
+.filo-demo [role='group'] button:before {
+  content: '';
+  position: absolute;
+  inset: 3px 7px;
+  z-index: -1;
+  transform: skew(-21deg) scaleX(0);
+  background: var(--mint);
+  transform-origin: left;
+  transition: transform 0.32s var(--ease);
+}
+.filo-demo [role='group'] button[aria-pressed='false']:hover {
+  color: var(--mint);
+}
+.filo-demo [role='group'] [aria-pressed='true'] {
+  color: var(--ink);
+}
+.filo-demo [role='group'] [aria-pressed='true']:before {
+  transform: skew(-21deg) scaleX(1);
+}
+.filo-question {
+  margin: 24px 0 18px auto;
+  background: #232b27;
+  max-width: 91%;
+  width: fit-content;
+  padding: 13px 20px;
+  color: var(--paper);
+  border-radius: 22px 22px 2px;
+  font-size: clamp(15px, 1.14vw, 20px);
+  line-height: 1.46;
+  letter-spacing: -0.018em;
+}
+.filo-response {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  min-height: 6em;
+}
+.filo-response svg {
+  flex: none;
+  color: var(--mint);
+  margin-top: -4px;
+}
+.filo-response p {
+  font-size: clamp(16px, 1.22vw, 22px);
+  line-height: 1.5;
+  max-width: 30em;
+}
+.filo-dots {
+  display: flex;
+  gap: 6px;
+  padding: 10px 0;
+}
+.filo-dots i {
+  width: 7px;
+  height: 7px;
+  background: var(--mint);
+  border-radius: 100%;
+  animation: filo-think 0.48s alternate infinite;
+}
+.filo-dots i:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.filo-dots i:nth-child(3) {
+  animation-delay: 0.16s;
+}
+@keyframes filo-think {
+  50% {
+    translate: 0 -6px;
+  }
+}
+.filo-context {
+  scroll-margin-top: 92px;
+  color: var(--ink);
+  background: var(--paper);
+  --accent: var(--fit-green);
+}
+.filo-context .support-width {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 7%;
+  padding: clamp(72px, 8vw, 168px) 0;
+}
+.filo-context .bars,
+.filo-context .support-link {
+  color: var(--accent);
+}
+.filo-context .support-link:focus-visible {
+  outline-color: var(--ink);
+}
+.filo-context h2 {
+  font-size: min(8vw, 144px);
+}
+.filo-notes {
+  list-style: none;
+  border-bottom: 1px solid #a7afa8;
+}
+.filo-notes li {
+  display: flex;
+  gap: clamp(18px, 2vw, 42px);
+  padding: clamp(23px, 2.5vw, 48px) 0;
+  border-top: 1px solid #a7afa8;
+}
+.filo-notes span {
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 650;
+  margin-top: 0.42em;
+}
+.filo-notes h3 {
+  font-size: clamp(24px, 2.1vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.filo-notes p,
+.filo-page .support-end p {
+  font-size: clamp(16px, 1.2vw, 21px);
+  color: #3c463e;
+  margin: 12px 0 0;
+  max-width: 46ch;
+}
+.filo-page .support-end p {
+  color: var(--quiet);
+  margin: 22px 0 8px;
+  max-width: 60ch;
+}
+@media (max-width: 1000px) {
+  .filo-hero {
+    grid-template-columns: 51% 46%;
+    min-height: auto;
+  }
+  .filo-demo [role='group'] button {
+    font-size: 13px;
+  }
+  .filo-demo [role='group'] button::before {
+    inset: 4px 5px;
+  }
+  .filo-response {
+    min-height: 7.5em;
+  }
+}
+@media (max-width: 760px) {
+  .filo-hero {
+    display: block;
+    max-width: 530px;
+    padding: 100px 0 42px;
+  }
+  .filo-intro h1 {
+    font-size: min(18vw, 104px);
+    margin: 0.16em 0;
+  }
+  .filo-intro p {
+    font-size: 16px;
+  }
+  .filo-hero .filo-stage {
+    width: min(84%, 37svh, 355px);
+    margin: 12px auto;
+  }
+  .filo-demo {
+    margin-top: 18px;
+  }
+  .filo-demo h2 {
+    margin-bottom: 7px;
+  }
+  .filo-question {
+    margin: 16px 0 15px auto;
+    padding: 11px 16px;
+  }
+  .filo-response {
+    gap: 9px;
+  }
+  .filo-response svg {
+    width: 30px;
+  }
+  .filo-context .support-width {
+    display: block;
+  }
+  .filo-context h2 {
+    font-size: 16vw;
+  }
+  .filo-notes {
+    margin-top: 36px;
+  }
+  .filo-notes span {
+    margin-top: 0.35em;
+  }
+  .filo-page .support-end {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 374px) {
+  .filo-demo [role='group'] button {
+    font-size: 12px;
+  }
+  .filo-demo [role='group'] button:before {
+    inset: 6px 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .filo-intro p,
+  .filo-demo,
+  .filo-question,
+  .filo-response p {
+    animation: fn-fadeUp 0.5s var(--ease) both;
+  }
+  .filo-intro p {
+    animation-delay: 0.13s;
+  }
+  .filo-demo {
+    animation-delay: 0.21s;
+  }
+}

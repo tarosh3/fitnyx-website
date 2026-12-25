@@ -7,7 +7,7 @@ import { routes, whereAmI } from './routes'
  * to whichever link is pointed at.
  */
 export default function Links() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   const [here, setHere] = useState(-1)
   const [pointed, point] = useState(-1)
   const nav = useRef(null)
@@ -24,7 +24,7 @@ export default function Links() {
       removeEventListener('scroll', update)
       removeEventListener('resize', update)
     }
-  }, [pathname])
+  }, [pathname, hash])
 
   useEffect(() => {
     if (target < 0) return
@@ -64,6 +64,11 @@ export default function Links() {
         <Link
           key={id}
           to={to}
+          state={
+            pathname !== '/' && to.startsWith('/#')
+              ? { instant: true }
+              : undefined
+          }
           className={i === target ? 'on' : ''}
           aria-current={
             i !== here ? undefined : to.includes('#') ? 'location' : 'page'

@@ -55,7 +55,10 @@ const STATIC_ROUTES = [
   '/terms-of-service',
   '/delete-account',
   '/help',
+  '/filo',
+  '/about',
   '/email-confirmed',
+  '/404.html',
 ]
 
 async function loadBlogSlugs() {
@@ -143,7 +146,10 @@ async function prerenderRoute(browser, route) {
   if (route === '/') readySelector = '#hero-title'
   else if (route === '/blog') readySelector = '.journal-list'
   else if (route.startsWith('/blog/')) readySelector = '.journal-story h1'
-  else if (route === '/privacy-policy' || route === '/terms-of-service' || route === '/delete-account' || route === '/help' || route === '/email-confirmed') readySelector = '.policy-title'
+  else if (route === '/about') readySelector = '.about-intro h1'
+  else if (route === '/help' || route === '/filo') readySelector = '.support h1'
+  else if (route === '/privacy-policy' || route === '/terms-of-service' || route === '/delete-account') readySelector = '.policy-title'
+  else if (route === '/email-confirmed' || route === '/404.html') readySelector = '.status-screen h1'
 
   const target = `${BASE}${route}`
   try {
@@ -167,6 +173,8 @@ async function prerenderRoute(browser, route) {
         if (r === '/privacy-policy') return /privacy/i.test(t)
         if (r === '/terms-of-service') return /terms/i.test(t)
         if (r === '/delete-account') return /delete/i.test(t)
+        if (r === '/about') return /about fitnyx/i.test(t)
+        if (r === '/filo') return /filo/i.test(t)
         if (r === '/help') return /help/i.test(t)
         return true
       },
@@ -239,6 +247,10 @@ async function prerenderRoute(browser, route) {
 }
 
 async function writeRouteHtml(route, html) {
+  if (route === '/404.html') {
+    writeFileSync(join(distDir, '404.html'), html)
+    return
+  }
   let outDir
   if (route === '/' || route === '') {
     outDir = distDir

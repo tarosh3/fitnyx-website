@@ -1,0 +1,188 @@
+.filo-page .filo-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 700/640;
+  touch-action: manipulation;
+  color: var(--mint);
+  outline-offset: -4px;
+}
+.filo-stage .seed-track {
+  position: absolute;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.filo-seed {
+  width: 67%;
+  overflow: visible;
+  position: relative;
+  filter: drop-shadow(0 14px 16px #08140a70);
+}
+.seed-head {
+  transform-origin: 325px 447px;
+}
+.seed-body {
+  transform-origin: 330px 690px;
+}
+.seed-wave {
+  transform-origin: 452px 459px;
+}
+.seed-leaf {
+  transform-origin: 312px 159px;
+}
+.seed-knot {
+  transform-origin: 215px 460px;
+}
+.seed-mouth {
+  transform-origin: 345px 361px;
+}
+.seed-spark {
+  transform-origin: 515px 218px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .filo-stage .seed-body {
+    animation: seed-hop 1s var(--ease) both;
+  }
+  .seed-head {
+    animation: seed-tilt 5.2s ease-in-out infinite;
+    transition: rotate 0.36s var(--ease);
+  }
+  .seed-leaf {
+    animation: seed-leaf 3.3s ease-in-out infinite;
+  }
+  .seed-knot {
+    animation: seed-knot 3.3s ease-in-out infinite;
+  }
+  .seed-eye {
+    animation: seed-blink 5.6s infinite;
+  }
+  .seed-look {
+    translate: var(--look-x, 0) var(--look-y, 0);
+    transition: translate 0.22s ease-out;
+  }
+  .seed-wave {
+    animation: seed-wave 1.5s 0.18s ease-in-out both;
+  }
+  .seed-spark {
+    animation: seed-spark 1.3s 0.24s both;
+  }
+  .seed-lap {
+    animation: seed-lap 18s linear infinite;
+  }
+  .filo-stage[data-thinking='true'] .seed-head {
+    rotate: 8deg;
+  }
+  .filo-stage[data-thinking='true'] .seed-mouth {
+    scale: 0.66 0.32;
+  }
+  .filo-stage[data-thinking='true'] .seed-look {
+    translate: -5px -9px;
+  }
+  .filo-stage[data-thinking='false'] .seed-mouth {
+    animation: seed-talk 0.32s ease-in-out 3;
+  }
+  .filo-stage.resting * {
+    animation-play-state: paused;
+  }
+  @keyframes seed-hop {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: scale(1.03, 0.94);
+    }
+    38% {
+      transform: translateY(-44px) rotate(-5deg);
+    }
+    65% {
+      transform: scale(1.04, 0.94);
+    }
+    85% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes seed-wave {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    18%,
+    51% {
+      rotate: -27deg;
+    }
+    36%,
+    70% {
+      rotate: 12deg;
+    }
+    86% {
+      rotate: -9deg;
+    }
+  }
+  @keyframes seed-tilt {
+    0%,
+    100% {
+      transform: none;
+    }
+    48% {
+      transform: translateY(6px) rotate(3deg);
+    }
+  }
+  @keyframes seed-leaf {
+    50% {
+      rotate: 6deg;
+    }
+  }
+  @keyframes seed-knot {
+    50% {
+      rotate: -6deg;
+    }
+  }
+  @keyframes seed-blink {
+    0%,
+    41%,
+    45%,
+    89%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+    43%,
+    91% {
+      transform: scaleY(0.06);
+    }
+  }
+  @keyframes seed-spark {
+    0% {
+      scale: 0.2;
+      opacity: 0;
+    }
+    30%,
+    68% {
+      scale: 1.2;
+      opacity: 1;
+    }
+    50%,
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes seed-lap {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  @keyframes seed-talk {
+    50% {
+      scale: 0.88 0.56;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filo-page .filo-stage {
+    cursor: default;
+  }
+}

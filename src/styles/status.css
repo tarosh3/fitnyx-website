@@ -1,0 +1,101 @@
+.fn.status-screen {
+  display: grid;
+  grid-template-columns: 55% 1fr;
+  align-items: center;
+  min-height: 92svh;
+  padding: max(120px, 10vw) var(--gutter) 7vw;
+  overflow: clip;
+  background: var(--ink);
+  border-bottom: 1px solid #ffffff26;
+}
+.fn.status-screen h1 {
+  font-size: min(10vw, 18svh);
+  margin-block: 0.22em;
+}
+.fn.status-screen p {
+  color: #c5cdc7;
+  max-width: 38ch;
+  line-height: 1.55;
+}
+.fn .status-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  margin-top: 32px;
+}
+.fn .status-actions .access {
+  --h: max(44px, 3.7em);
+}
+.fn .status-actions a:last-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.fn .status-actions a:last-child:is(:hover, :focus-visible),
+.fn .status-actions a:last-child svg {
+  color: var(--mint);
+}
+.fn .status-mark {
+  justify-self: center;
+  width: min(31vw, 52svh);
+  font:
+    400 min(25vw, 45svh)/1 Anton,
+    sans-serif;
+  letter-spacing: -0.035em;
+  transform: skewX(-10deg);
+  color: transparent;
+  -webkit-text-stroke: 1px var(--mint);
+}
+.fn .status-mark svg {
+  width: 92%;
+  color: #ffffff38;
+}
+.fn .status-mark path:last-child {
+  stroke: var(--mint);
+  stroke-width: 6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fn .status-mark {
+    animation: status-arrive 0.9s var(--ease) both;
+  }
+  .fn .status-mark path:last-child {
+    stroke-dasharray: 1;
+    animation: status-draw 0.6s 0.45s var(--ease) both;
+  }
+  @keyframes status-arrive {
+    from {
+      opacity: 0;
+      translate: 8% 0;
+    }
+  }
+  @keyframes status-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+}
+@media (max-width: 720px) {
+  .fn.status-screen {
+    grid-template-columns: 100%;
+    min-height: 88svh;
+    align-content: center;
+    padding-block: 105px 60px;
+  }
+  .fn.status-screen h1 {
+    font-size: 18vw;
+    margin-block: 0.35em;
+  }
+  .fn .status-mark {
+    display: none;
+  }
+  .fn .status-actions {
+    gap: 12px 15px;
+  }
+  .fn .status-actions a:last-child {
+    font-size: 14px;
+  }
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Access, Arrow } from './ui'
-import { about, coach, guides } from '../data/helpTopics'
+import { about, guides } from '../data/helpTopics'
 
 const helpLink = ({ title, id }) => [title, '/help#' + id]
 
@@ -10,7 +10,7 @@ const groups = [
     'Product',
     [
       ['App Overview', '/#app'],
-      helpLink(coach),
+      ['Filo AI Coach', '/filo'],
       ['Roam Race Demo', '/#roam'],
       ['Plans & Pricing', '/#plans'],
       ['FAQ', '/#faq'],
@@ -20,7 +20,7 @@ const groups = [
   [
     'Company',
     [
-      helpLink(about),
+      [about.title, '/about'],
       ['Blog', '/blog'],
       ['Help Center', '/help'],
       ['Privacy Policy', '/privacy-policy'],

@@ -64,9 +64,11 @@ export default function Menu({ phase, setPhase, reduced }) {
     page.forEach((el) => (el.inert = true))
     const wide = matchMedia('(min-width: 901px)')
     const close = () => setPhase('closed')
+    addEventListener('popstate', close)
     wide.addEventListener('change', close)
     return () => {
       page.forEach((el) => (el.inert = false))
+      removeEventListener('popstate', close)
       wide.removeEventListener('change', close)
     }
   }, [setPhase])
@@ -147,11 +149,8 @@ export default function Menu({ phase, setPhase, reduced }) {
     >
       <div className="lane laneSheet" />
       {routes.map(([id, to, label], i) => (
-        <Link
+        <div
           key={id}
-          to={to}
-          data-lane={i}
-          draggable={false}
           className={
             'lane lane-' +
             id +
@@ -159,22 +158,28 @@ export default function Menu({ phase, setPhase, reduced }) {
             (i === chosen ? ' chosen' : '')
           }
           style={{ '--i': i + 1, '--at': top(i), '--share': share(i) }}
-          onFocus={() => over(i)}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey) return
-            e.preventDefault()
-            go(i)
-          }}
         >
-          <span className="laneTrack">
-            <span className="laneArt" aria-hidden="true">
-              {scenes[id]}
+          <Link
+            to={to}
+            data-lane={i}
+            draggable={false}
+            onFocus={() => over(i)}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return
+              e.preventDefault()
+              go(i)
+            }}
+          >
+            <span className="laneTrack">
+              <span className="laneArt" aria-hidden="true">
+                {scenes[id]}
+              </span>
+              <span className="laneWord">
+                <span>{label}</span>
+              </span>
             </span>
-            <span className="laneWord">
-              <span>{label}</span>
-            </span>
-          </span>
-        </Link>
+          </Link>
+        </div>
       ))}
     </nav>
   )

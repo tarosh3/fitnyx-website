@@ -320,7 +320,7 @@
 }
 .journal-search button {
   font-size: 23px;
-  width: 40px;
+  width: 44px;
   height: 44px;
 }
 .journal-topics {
@@ -334,6 +334,7 @@
   position: relative;
   isolation: isolate;
   min-width: 55px;
+  min-height: 44px;
   padding: 12px 17px;
   font-size: 14px;
   font-weight: 560;
@@ -794,8 +795,7 @@
 }
 @keyframes journalEnter {
   from {
-    translate: 0 25px;
-    opacity: 0.3;
+    translate: 0 18px;
   }
 }
 @keyframes journalDrift {

@@ -81,6 +81,15 @@ export default function Hero({ reduced, intro }) {
       cancelled = true
     }
   }, [target, position, slide, moving, reduced])
+  // A cancelled shutter animation won't deliver animationend.
+  useEffect(() => {
+    if (!moving) return
+    const timer = setTimeout(() => {
+      show((frame) => ({ ...frame, moving: false }))
+    }, reduced ? 0 : 1600)
+    return () => clearTimeout(timer)
+  }, [moving, reduced])
+
   useEffect(() => {
     if (reduced) return
     const node = section.current
@@ -107,6 +116,8 @@ export default function Hero({ reduced, intro }) {
       removeEventListener('resize', scroll)
       removeEventListener('scroll', scroll)
       removeEventListener('pointermove', point)
+      for (const property of ['--scroll', '--mx', '--my'])
+        node.style.removeProperty(property)
     }
   }, [reduced])
   return (

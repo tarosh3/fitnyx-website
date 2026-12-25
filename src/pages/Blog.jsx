@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { cachedPosts, getAllPosts } from '../data/posts'
 
@@ -82,7 +82,7 @@ function Featured({ posts }) {
         )}
       </div>
       <div className="journal-summary" aria-live="polite" aria-atomic="true">
-        <Link to={link} aria-label={'Read article: ' + post.title}>
+        <Link to={link}>
           {/* Stack the teasers so the longest title reserves space for every slide. */}
           {posts.map((item) => (
             <div
@@ -105,8 +105,19 @@ function Featured({ posts }) {
 }
 
 function Archive({ posts }) {
-  const [query, setQuery] = useState('')
-  const [topic, setTopic] = useState('')
+  const { search: params } = useLocation()
+  const navigate = useNavigate()
+  const filters = new URLSearchParams(params)
+  const query = filters.get('q') || ''
+  const topic = filters.get('topic') || ''
+  function filter(text, tag) {
+    const next = new URLSearchParams(params)
+    if (text) next.set('q', text)
+    else next.delete('q')
+    if (tag) next.set('topic', tag)
+    else next.delete('topic')
+    navigate({ search: next.toString(), hash: '#articles' }, { replace: true })
+  }
   const search = useRef(null)
   const terms = query.trim().toLowerCase().split(/\s+/)
   const topics = [...new Set(posts.flatMap((p) => p.tags))]
@@ -142,13 +153,13 @@ function Archive({ posts }) {
             aria-label="Search articles"
             placeholder="Search articles"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => filter(e.target.value, topic)}
           />
           {query && (
             <button
               aria-label="Clear search"
               onClick={() => {
-                setQuery('')
+                filter('', topic)
                 search.current.focus()
               }}
             >
@@ -167,7 +178,7 @@ function Archive({ posts }) {
             <button
               key={t}
               aria-pressed={t === topic}
-              onClick={() => setTopic(t)}
+              onClick={() => filter(query, t)}
             >
               {t || 'All'}
             </button>
@@ -183,8 +194,7 @@ function Archive({ posts }) {
           <p>No articles match your search.</p>
           <button
             onClick={() => {
-              setQuery('')
-              setTopic('')
+              filter('', '')
               search.current.focus()
             }}
           >
@@ -202,7 +212,10 @@ export default function Blog() {
     getAllPosts().then(setPosts)
   }, [])
   useEffect(() => {
-    if (posts.length && location.hash === '#articles')
+    if (
+      posts.length &&
+      (location.hash === '#articles' || /[?&](q|topic)=/.test(location.search))
+    )
       document
         .getElementById('articles')
         ?.scrollIntoView({ behavior: 'instant' })
@@ -262,7 +275,7 @@ export default function Blog() {
         </script>
       </Helmet>
 
-      <main className="fn journal" id="main-content">
+      <main className="fn journal" id="main-content" tabIndex={-1}>
         <div className="journal-shell">
           <div className="journal-mast">
             <h1>

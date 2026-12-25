@@ -35,6 +35,8 @@ const staticRoutes = [
   { path: '/privacy-policy', priority: '0.3', changefreq: 'yearly' },
   { path: '/terms-of-service', priority: '0.3', changefreq: 'yearly' },
   { path: '/delete-account', priority: '0.3', changefreq: 'yearly' },
+  { path: '/about', priority: '0.7', changefreq: 'monthly' },
+  { path: '/filo', priority: '0.8', changefreq: 'monthly' },
   { path: '/help', priority: '0.5', changefreq: 'monthly' },
 ]
 

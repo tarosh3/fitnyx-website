@@ -783,6 +783,13 @@ body:has(dialog[open], .fn header.opened) .fn .hero {
   left: 9%;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .fn .phone-canvas canvas {
+    animation: phoneFloat 12.5s ease-in-out -6.25s infinite alternate;
+  }
+  @keyframes phoneFloat {
+    from { translate: 0 0.55%; }
+    to { translate: 0 -0.55%; }
+  }
   .fn .product {
     --chapter: min(clamp(0, (var(--enter, 1) - 0.58) * 3, 1), 1 - var(--turn, 0) * 1.65);
   }
@@ -1514,7 +1521,14 @@ body:has(.fn dialog[open]) {
   height: 60svh;
   cursor: zoom-in;
   border-radius: 5svh;
-  opacity: clamp(0, calc(2 - var(--turn) * 10), 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fn .magnify:not(:focus-visible) {
+    opacity: clamp(0, calc(2 - var(--turn) * 10), 1);
+  }
+  .fn .product[data-turning] .magnify:not(:focus-visible) {
+    pointer-events: none;
+  }
 }
 .fn :is(.tone1, .tone3) .magnify {
   left: 72.5%;

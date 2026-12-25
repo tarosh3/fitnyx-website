@@ -71,6 +71,19 @@ export default function Reader({ content }) {
   const meter = useRef(null)
   const menu = useRef(null)
   const url = location.origin + location.pathname
+  useEffect(() => {
+    const list = menu.current
+    if (!list) return
+    function close(event) {
+      if (!list.contains(event.target)) list.open = false
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('focusin', close)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('focusin', close)
+    }
+  }, [entries])
 
   useLayoutEffect(() => {
     const node = body.current

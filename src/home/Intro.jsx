@@ -111,6 +111,22 @@ export default function Intro({ onDone }) {
     }
   }, [])
 
+  // A motion preference change can cancel the closing animation.
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const finish = () => {
+      remember()
+      onDone()
+    }
+    if (motion.matches) return finish()
+    motion.addEventListener('change', finish)
+    const timer = ready ? setTimeout(finish, OPEN + 2500) : null
+    return () => {
+      clearTimeout(timer)
+      motion.removeEventListener('change', finish)
+    }
+  }, [onDone, ready])
+
   // The headline underneath runs on the film's clock too.
   const film = () => [
     ...root.current.getAnimations({ subtree: true }),
