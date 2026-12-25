@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Arrow, Bars } from '../home/ui'
 import PageMeta from '../support/PageMeta'
 import { topics } from '../support/topics'
+import openDialog from '../home/openDialog'
 import '../support/help.css'
 
 function Screen({ topic }) {
@@ -12,7 +13,7 @@ function Screen({ topic }) {
     <>
       <button
         className="guide-screen"
-        onClick={() => dialog.current.showModal()}
+        onClick={() => openDialog(dialog.current)}
         aria-label={'Enlarge screenshot of ' + topic.title}
         aria-haspopup="dialog"
       >

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Arrow, Bars } from './ui'
+import openDialog from './openDialog'
 
 const ScrollScene = lazy(() => import('./ScrollScene'))
 
@@ -130,7 +131,7 @@ export default function Product({ reduced }) {
           aria-label={'Enlarge ' + chapters[index].label + ' screenshot'}
           onClick={() => {
             enlarge(index)
-            viewer.current.showModal()
+            openDialog(viewer.current)
           }}
         >
           <span aria-hidden="true">

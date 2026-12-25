@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Arrow, Bars } from './ui'
+import openDialog from './openDialog'
 
 export default function SignupDialog({ isOpen, onClose }) {
   const dialog = useRef(null)
@@ -11,7 +12,7 @@ export default function SignupDialog({ isOpen, onClose }) {
   useEffect(() => {
     if (!isOpen) return
     const node = dialog.current
-    node.showModal()
+    openDialog(node)
     return () => {
       request.current?.abort()
       request.current = null
@@ -114,7 +115,6 @@ export default function SignupDialog({ isOpen, onClose }) {
                 autoComplete="email"
                 placeholder="you@example.com"
                 required
-                autoFocus
                 value={email}
                 readOnly={status === 'loading'}
                 onChange={(event) => setEmail(event.target.value)}

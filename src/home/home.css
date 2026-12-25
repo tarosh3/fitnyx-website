@@ -972,6 +972,9 @@ body:has(.fn dialog[open]) {
   width: min(500px, 94vw);
   border-radius: 20px;
 }
+.fn dialog:focus-visible {
+  outline: none;
+}
 .fn dialog[open] {
   animation: fn-fadeUp 0.38s var(--ease);
 }
@@ -982,6 +985,10 @@ body:has(.fn dialog[open]) {
 .fn .modal {
   padding: clamp(24px, 4vw, 48px);
   --accent: #227c51;
+}
+.fn .modal :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .fn .modal .bars {
   color: var(--accent);

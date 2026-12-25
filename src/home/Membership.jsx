@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Access, Bars } from './ui'
+import openDialog from './openDialog'
 import './membership.css'
 
 // Keep these limits in sync with the app's ProFeatures screen.
@@ -301,7 +302,7 @@ export default function Membership({ open }) {
             className="compareTrigger"
             aria-haspopup="dialog"
             onClick={() => {
-              dialog.current.showModal()
+              openDialog(dialog.current)
               dialog.current.scrollTop = 0
             }}
           >

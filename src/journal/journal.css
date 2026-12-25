@@ -850,6 +850,12 @@
     grid-template-columns: 100%;
     gap: 26px;
   }
+  /* Stretched boxes with a set shape shrink to nothing in Safari. */
+  .journal-art,
+  .journal-portrait {
+    align-self: start;
+    width: 100%;
+  }
   .journal-art {
     aspect-ratio: 1.82;
   }
@@ -1049,6 +1055,7 @@
   }
   .journal-archive .journal-tools {
     display: grid;
+    grid-template-columns: 100%;
   }
   .journal-search {
     width: 100%;
