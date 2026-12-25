@@ -5,7 +5,6 @@ import { draftToken } from './access.js'
 import { cleanHtml } from './clean.js'
 import {
   SITE,
-  dropEmptySlots,
   findPost,
   insertPost,
   listPosts,
@@ -32,7 +31,7 @@ const content = z
   .min(200)
   .max(100_000)
   .describe(
-    'Article body as HTML. Use h2, h3, p, ul, ol, li, strong, em, a, blockquote, table. Do not repeat the title. Where a photo would help, put <figure data-photo="Describe the photo in a few words"></figure>: the user can fill it from the draft link, and slots left empty are removed on publishing.',
+    'Article body as HTML. Use h2, h3, p, ul, ol, li, strong, em, a, blockquote, table. Do not repeat the title. Where a photo would help, put <figure data-photo="Describe the photo in a few words"></figure>: the user can fill it from the draft link, even after publishing, and readers never see a slot that is still empty.',
   )
 const fields = {
   title: z.string().trim().min(5).max(120).describe('Best under 70 characters'),
@@ -221,9 +220,8 @@ export function createConnector() {
         )
       if (changes.cover_url === '') changes.cover_url = null
       if (changes.content_html) {
-        const html = cleanHtml(changes.content_html)
-        changes.content_html = row.published ? dropEmptySlots(html) : html
-        changes.read_minutes = minutesToRead(html)
+        changes.content_html = cleanHtml(changes.content_html)
+        changes.read_minutes = minutesToRead(changes.content_html)
         // The desktop editor keeps its own copy, now out of date.
         changes.content = null
       }
@@ -260,7 +258,6 @@ export function createConnector() {
           await updatePost(row.id, {
             published: true,
             date,
-            content_html: dropEmptySlots(row.content_html),
           }),
         ),
       )

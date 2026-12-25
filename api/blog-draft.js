@@ -22,7 +22,8 @@ function imageType(bytes) {
 }
 
 const view = (row) => ({
-  post: normalize(row),
+  // With its empty photo places, which readers don't get.
+  post: { ...normalize(row), content: row.content_html },
   published: row.published,
   address: `${SITE}/blog/${row.slug}`,
   slots: photoSlots(row.content_html),

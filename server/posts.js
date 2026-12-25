@@ -2,7 +2,7 @@
 // service-role key, which can read drafts and write posts.
 import { createClient } from '@supabase/supabase-js'
 import { blogPosts as builtIn } from '../src/data/blogPosts.js'
-import { normalize } from '../src/data/normalize.js'
+import { FIGURE, normalize } from '../src/data/normalize.js'
 
 export const SITE = process.env.BLOG_SITE_URL || 'https://fitnyx.in'
 const BUCKET = 'blog-images'
@@ -106,9 +106,8 @@ export function ownImage(src) {
 }
 
 // A photo slot is <figure data-photo="what to photograph"></figure>. It stays
-// empty until a photo is added from the draft page.
-const FIGURE = /<figure data-photo="([^"]*)">([\s\S]*?)<\/figure>/g
-const hasImage = (inner) => inner.includes('<img')
+// empty until a photo is added from the draft page, and readers don't see it
+// until then (normalize).
 
 export const photoSlots = (html) =>
   Array.from(html.matchAll(FIGURE), ([, label, inner]) => ({
@@ -129,7 +128,3 @@ export function fillSlot(html, index, src) {
     return `<figure data-photo="${label}"><img src="${src}" alt="${label}" />${caption}</figure>`
   })
 }
-
-/** Readers never see a slot that did not get its photo. */
-export const dropEmptySlots = (html) =>
-  html.replace(FIGURE, (whole, _, inner) => (hasImage(inner) ? whole : ''))
