@@ -10,10 +10,8 @@ async function builtPage(req, name) {
     const local = /^(localhost|127\.0\.0\.1):/.test(host)
     const response = await fetch(
       `${local ? 'http' : 'https'}://${host}/${name}.html`,
-      // Preview deployments are behind a sign-in.
-      process.env.VERCEL_ENV === 'preview' && cookie
-        ? { headers: { cookie } }
-        : undefined,
+      // Vercel's own addresses are behind a sign-in, unlike fitnyx.in.
+      cookie ? { headers: { cookie } } : undefined,
     )
     const html = await response.text()
     if (!html.includes('id="root"')) throw new Error(`No ${name} page`)
