@@ -15,9 +15,9 @@ export const guides = [
     image: '/home/guard.webp',
     summary: 'Choose your training level, schedule and equipment.',
     paragraphs: [
-      'Open Settings and select Fitness Profile.',
+      'Open your Profile, tap the gear for Settings, then select Fitness Profile.',
       'Choose your primary goal and experience level. If you’re new to training, pick Beginner.',
-      'Set your training days, session length and available equipment. Save your profile to use these preferences in your plan.',
+      'Under Routine, set your training days, session length and available equipment. Save your profile to use these preferences in your plan.',
     ],
   },
   {
@@ -29,10 +29,10 @@ export const guides = [
     alt: 'Training plan with today’s exercises and the Start today’s workout button',
     summary: 'Start a session and record your sets, weights and reps.',
     paragraphs: [
-      'Open Workouts and choose a plan or create your own.',
-      'Select a training day and start the workout. Check the exercises listed for that session.',
-      'Log the weight and reps for each set. FitNyx fills in your previous weights where available.',
-      'Finish the session to review your sets in workout history. If you trained offline, your session syncs when you reconnect.',
+      'Open Workouts and pick a routine or program, or tap Build a workout to start from scratch.',
+      'Start the workout and check the exercises. The clock waits until you tap Start or tick off your first set.',
+      'Enter the weight and reps for each set, then tick it off. FitNyx fills in your previous weights where available.',
+      'Finish the workout to review your sets under History. If you trained offline, your session syncs when you reconnect.',
     ],
   },
   {
@@ -44,7 +44,7 @@ export const guides = [
     alt: 'A planned meal showing calories, protein, portion controls and the meal log button',
     summary: 'Find a food, adjust portions and track your nutrition.',
     paragraphs: [
-      'Open Log food and search for what you ate, or select a recent food. With Pro, you can also take a photo and review the foods FitNyx identifies.',
+      'Open Nutrition from Home, tap Log food and search for what you ate, or select a recent food. With Pro, you can also take a photo and review the foods FitNyx identifies.',
       'Adjust the portion size and check the calories and protein.',
       'Add the food to your log. For a meal from your plan, open the meal and tap “I ate this” to record it.',
     ],
@@ -70,7 +70,7 @@ export const guides = [
     alt: 'Progress overview with the date range, Active time chart and workout totals',
     summary: 'Compare active time and lifting volume over time.',
     paragraphs: [
-      'Open Progress and select Overview.',
+      'Open the Progress tab and select Overview.',
       'Choose a time range. For example, use 7D for the last seven days or 30D for the last thirty.',
       'Read the Active time chart to compare workouts and Roam activities. Check the totals below it for distance and weight lifted.',
     ],

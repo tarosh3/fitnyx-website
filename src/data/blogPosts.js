@@ -5,30 +5,31 @@ export const blogPosts = [
   {
     slug: 'how-ai-coaching-changes-training',
     title: 'How AI coaching changes the way you train',
-    excerpt: "Generic plans treat everyone the same. Context-aware coaching uses your history, your injuries, your last session. Here's the difference.",
+    excerpt: "Generic plans treat everyone the same. Context-aware coaching uses your goals, your limits and your recent training. Here's the difference.",
     date: '2026-05-12',
-    readMinutes: 6,
+    readMinutes: 1,
     tags: ['AI Coach', 'Training Science'],
     // cover: '/assets/blog-ai-coach.jpg',  // add image to public/assets/ then uncomment
 author: { name: 'Tarosh M.', role: 'Founder, FitNyx' },
     content: `
-<p>Most fitness apps hand you a plan, then forget about you. <strong>FitNyx works the other way</strong>: every answer the AI Coach gives is grounded in the last 30 days of your training — what you lifted, what you skipped, what hurt.</p>
+<p>Most fitness apps hand you a plan, then forget about you. <strong>FitNyx works the other way</strong>: before Filo, our AI coach, answers a question, it can see your goals, your recent workouts and the limits you've told us about.</p>
 
 <h2>The problem with static plans</h2>
-<p>Static plans assume you'll execute perfectly. You won't. You'll travel, get sick, sleep four hours, tweak a hamstring. A coach that doesn't see that drift can't correct it.</p>
+<p>Static plans assume you'll execute perfectly. You won't. You'll travel, get sick, sleep four hours, miss a week. A coach that can't see that drift can't help you adjust for it.</p>
 
 <h2>What context-aware means</h2>
 <ul>
-  <li><strong>Recent session history.</strong> The Coach knows you skipped legs Monday and asks why before it programs Friday.</li>
-  <li><strong>Injury awareness.</strong> Tag a tweak — the Coach routes around it for the next 10 days automatically.</li>
-  <li><strong>Goal phase.</strong> Cut, bulk, maintain. Same lift, different cues.</li>
+  <li><strong>Recent training.</strong> Filo can see your latest workouts, how your main lifts are moving and which muscle groups you haven't trained in the last 30 days.</li>
+  <li><strong>Your limits.</strong> Add an injury or limitation to your Fitness Profile and Filo takes it into account until you change it. It isn't a doctor, so get pain checked first.</li>
+  <li><strong>Your goal.</strong> Building muscle, losing fat or getting stronger. Same lift, different advice.</li>
+  <li><strong>What you tell it.</strong> Save a note in Coach Memory, such as "I train at home with dumbbells", and Filo can use it in every new chat.</li>
 </ul>
 
 <h2>Concrete example</h2>
-<p>Ask: <em>"Should I push squats today?"</em></p>
-<p>Generic answer: "Yes, follow the plan."</p>
-<p>FitNyx answer: <em>"You did 5×5 at 105 kg Tuesday and noted hamstring tightness. Front-load 12 min posterior chain mobility, then RDLs at 70%. Skip back squats this session — bench is fresh, take that instead."</em></p>
-<p>Same data your gym partner would use. Available at 6 a.m. without a phone call.</p>
+<p>Ask: <em>"What should I train today?"</em></p>
+<p>Generic answer: "Whatever is next on the plan."</p>
+<p>The kind of answer Filo can give: <em>"You've trained chest and back this week, but not legs. Start with goblet squats and Romanian deadlifts. You said you train at home, so dumbbells are all you need."</em></p>
+<p>It's what a training partner who remembers your week would say. Available at 6 a.m. without a phone call.</p>
     `,
   },
   {
@@ -36,7 +37,7 @@ author: { name: 'Tarosh M.', role: 'Founder, FitNyx' },
     title: 'Progressive overload without burnout: the volume vs. intensity trap',
     excerpt: 'Adding weight every week is the easy version. The version that actually keeps working past month three is harder — and the data shows why.',
     date: '2026-04-29',
-    readMinutes: 8,
+    readMinutes: 1,
     tags: ['Training Science', 'Programming'],
     // cover: '/assets/blog-progressive-overload.jpg',  // add image to public/assets/ then uncomment
     author: { name: 'Tarosh M.', role: 'Founder, FitNyx' },
@@ -53,8 +54,8 @@ author: { name: 'Tarosh M.', role: 'Founder, FitNyx' },
   <li>You start dreading sessions you used to look forward to.</li>
 </ul>
 
-<h2>What FitNyx tracks automatically</h2>
-<p>Volume per movement, week over week. When the Coach sees volume up 18% AND a missed session, it flags a deload instead of stacking more weight. That's the whole game: <strong>knowing when to back off so you can push harder later</strong>.</p>
+<h2>How FitNyx handles it</h2>
+<p>The Strength view in Progress shows how your main lifts are moving and how many sets each muscle group is getting. With FitNyx Pro, the adaptive program builds the easier weeks in: every fourth week is lighter, except the last, which tests what you built. Miss two or more workouts and the weekly check-in repeats that week instead of moving you on. That's the whole game: <strong>knowing when to back off so you can push harder later</strong>.</p>
     `,
   },
   {
@@ -62,7 +63,7 @@ author: { name: 'Tarosh M.', role: 'Founder, FitNyx' },
     title: 'Nutrition that actually supports the goal — not just the calories',
     excerpt: 'Hitting your calorie target while sleeping four hours and eating 60g of protein is not the same as a real cut. Macros and timing matter.',
     date: '2026-04-14',
-    readMinutes: 5,
+    readMinutes: 1,
     tags: ['Nutrition', 'Recovery'],
     // cover: '/assets/blog-nutrition.jpg',  // add image to public/assets/ then uncomment
     author: { name: 'Tarosh M.', role: 'Founder, FitNyx' },
@@ -78,8 +79,8 @@ author: { name: 'Tarosh M.', role: 'Founder, FitNyx' },
 <h2>Fat keeps hormones honest</h2>
 <p>Drop fat too low (under ~0.6 g/kg) and testosterone, sleep, and mood all drag. Stay above the floor even on aggressive cuts.</p>
 
-<h2>FitNyx's nutrition planning</h2>
-<p>Pick goal (bulk, cut, maintain), enter restrictions, get a macro target tied to your training week. Regenerate when your week looks different.</p>
+<h2>Nutrition planning in FitNyx</h2>
+<p>Tell FitNyx your goal, your body stats and how often you train, and it works out a daily target for calories, protein, carbs and fat. Change those answers and the target changes with them. With FitNyx Pro, you can also get an AI diet plan built around that target, your food preferences and your allergies.</p>
     `,
   },
 ]

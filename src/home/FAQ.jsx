@@ -6,7 +6,7 @@ import './faq.css'
 const questions = [
   [
     'What does Filo know about me?',
-    'Filo is the FitNyx AI coach. It can use your goals, training history and past conversations to help you choose your next workout.',
+    'Filo is the FitNyx AI coach. It can use your goals, recent workouts and the note you save in Coach Memory to help you choose your next workout.',
   ],
   [
     'Can I start as a beginner?',

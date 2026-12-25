@@ -13,7 +13,7 @@ const coach = [
     id: 'coach-memory',
     title: 'How do I tell Filo what to remember?',
     paragraphs: [
-      'Open Settings and select Coach Memory. Write a note about your preferences, equipment or schedule, then tap Save. Filo can use that note in your next chat. You can edit it in the same place.',
+      'Open your Profile, tap the gear for Settings, then select Coach Memory. Write a note of up to 120 words about your preferences, equipment or schedule, then tap Save. Filo can use that note in your next chat. You can edit it in the same place.',
     ],
   },
   {
@@ -38,7 +38,7 @@ const account = [
     id: 'delete-account',
     title: 'How do I delete my account?',
     paragraphs: [
-      'In the app, go to Settings → Delete Account. If you can’t access the app, follow the email instructions on the account deletion page.',
+      'In the app, open your Profile, tap the gear for Settings, then choose Delete Account. If you can’t access the app, follow the email instructions on the account deletion page.',
     ],
     link: ['/delete-account', 'Account deletion options'],
   },

@@ -11,9 +11,9 @@ export const documents = {
     title: 'Privacy Policy',
     lines: ['Privacy', 'Policy'],
     symbol: 'privacy',
-    updated: 'October 11, 2026',
+    updated: 'December 25, 2026',
     description:
-      'How FitNyx collects and uses your information, including workout history, AI conversations and GPS routes.',
+      'How FitNyx collects and uses your information, including workouts, meal photos, health data, AI conversations and GPS routes.',
     sections: [
       {
         id: 'introduction',
@@ -64,6 +64,45 @@ export const documents = {
               other time, and we only request “while using the app” permission.
               Saved routes are stored with your account, used for your stats and
               AI coaching, and deleted when you delete the Roam or your account.
+            </p>
+
+            <h3>E. Health App Data (optional)</h3>
+            <p>
+              If you connect Apple Health or Health Connect, FitNyx saves your
+              Roams, workouts and weight there. It reads your steps, active
+              calories, heart rate, heart rate variability, resting heart rate
+              and sleep. Readiness is worked out on your phone. When you save a
+              Roam, its average and highest heart rate are stored with your
+              account. You can disconnect at any time.
+            </p>
+
+            <h3>F. Meal Photos (optional)</h3>
+            <p>
+              If you log a meal from a photo, the photo is sent to a third-party
+              AI provider to identify the foods. FitNyx does not store the photo.
+              Only the foods you choose to add are saved.
+            </p>
+
+            <h3>G. Friends & Arena</h3>
+            <p>
+              Other users can find you by username, see your profile photo and
+              send you a friend request. Friends, and people you send a request
+              to, can also see your name. Friends can see your Arena scores. You appear on Global leaderboards only if you turn on “Show
+              me on Global”. Your Roam routes are never shown to other users.
+            </p>
+
+            <h3>H. Crash Reports</h3>
+            <p>
+              If the app crashes or runs into an error, we may receive a
+              technical report with details such as your device model, app version
+              and what went wrong.
+            </p>
+
+            <h3>I. Waitlist</h3>
+            <p>
+              If you join the waitlist on this website, we store your email
+              address and use it to confirm your place and tell you when FitNyx
+              launches.
             </p>
           </>
         ),
@@ -248,7 +287,8 @@ export const documents = {
             <li>Your profile and preferences</li>
             <li>Workout plans and exercise logs</li>
             <li>Session history, body measurements and progress data</li>
-            <li>Nutrition plans</li>
+            <li>Nutrition plans and food logs</li>
+            <li>Goals, friends and Arena scores</li>
             <li>AI coach conversation history</li>
             <li>Roam routes (GPS tracks) and activity history</li>
           </ul>
