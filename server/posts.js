@@ -100,7 +100,8 @@ export function ownImage(src) {
   return (
     /^\/(?!\/)/.test(src) ||
     src.startsWith(
-      `${process.env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/`,
+      new URL(`/storage/v1/object/public/${BUCKET}/`, process.env.SUPABASE_URL)
+        .href,
     )
   )
 }
