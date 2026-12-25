@@ -12,10 +12,17 @@ export function StatusPage({
   article,
   missing,
   confirmed,
+  retry,
 }) {
   const action = (
     <>
-      {appLink ? 'Open FitNyx' : article ? 'All articles' : 'Back home'}{' '}
+      {retry
+        ? 'Try again'
+        : appLink
+          ? 'Open FitNyx'
+          : article
+            ? 'All articles'
+            : 'Back home'}{' '}
       <Arrow angle={-45} />
     </>
   )
@@ -41,7 +48,11 @@ export function StatusPage({
         </h1>
         <p>{message}</p>
         <div className="status-actions">
-          {appLink ? (
+          {retry ? (
+            <button className="access" onClick={() => location.reload()}>
+              {action}
+            </button>
+          ) : appLink ? (
             <a className="access" href={appLink}>
               {action}
             </a>
@@ -65,10 +76,22 @@ export function StatusPage({
             stroke="currentColor"
             strokeWidth="2.4"
           >
-            <path d="M67 68H3V9H96V46M3 9L50 43L96 9" />
+            <path
+              d={
+                retry
+                  ? 'M80 23A34 34 0 1 0 84 39'
+                  : 'M67 68H3V9H96V46M3 9L50 43L96 9'
+              }
+            />
             <path
               pathLength="1"
-              d={confirmed ? 'M68 57L78 67L98 47' : 'M72 47L93 68M93 47L72 68'}
+              d={
+                retry
+                  ? 'M82 4V24H62'
+                  : confirmed
+                    ? 'M68 57L78 67L98 47'
+                    : 'M72 47L93 68M93 47L72 68'
+              }
             />
           </svg>
         )}

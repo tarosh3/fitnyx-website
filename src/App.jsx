@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import Header from './home/Header'
@@ -8,17 +8,19 @@ import './home/home.css'
 import './home/menu.css'
 import './home/footer.css'
 import './home/intro.css'
+import lazyPage from './pages/lazyPage'
+import PageBoundary from './pages/PageBoundary'
+import MissingPage from './pages/StatusPage'
 
-const PolicyPage = lazy(() => import('./pages/PolicyPage'))
-const Home = lazy(() => import('./pages/Home'))
-const Blog = lazy(() => import('./pages/Blog'))
-const BlogPost = lazy(() => import('./pages/BlogPost'))
-const About = lazy(() => import('./pages/About'))
-const Filo = lazy(() => import('./pages/Filo'))
-const BlogDraft = lazy(() => import('./pages/BlogDraft'))
-const Help = lazy(() => import('./pages/Help'))
-const MissingPage = lazy(() => import('./pages/StatusPage'))
-const EmailConfirmed = lazy(() => import('./pages/EmailConfirmed'))
+const PolicyPage = lazyPage(() => import('./pages/PolicyPage'))
+const Home = lazyPage(() => import('./pages/Home'))
+const Blog = lazyPage(() => import('./pages/Blog'))
+const BlogPost = lazyPage(() => import('./pages/BlogPost'))
+const About = lazyPage(() => import('./pages/About'))
+const Filo = lazyPage(() => import('./pages/Filo'))
+const BlogDraft = lazyPage(() => import('./pages/BlogDraft'))
+const Help = lazyPage(() => import('./pages/Help'))
+const EmailConfirmed = lazyPage(() => import('./pages/EmailConfirmed'))
 
 export default function App() {
   const [modalOpen, setModalOpen] = useState(false)
@@ -40,6 +42,7 @@ export default function App() {
         <SignupDialog isOpen={modalOpen} onClose={closePreReg} />
       </div>
 
+      <PageBoundary page={location.key}>
       <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Home openPreReg={openPreReg} />} />
@@ -60,6 +63,7 @@ export default function App() {
         <Footer open={openPreReg} />
       </div>
       </Suspense>
+      </PageBoundary>
     </HelmetProvider>
   )
 }
