@@ -42,4 +42,4 @@ The local dashboard edits the same posts.
 | `src/data/blogPosts.js`     | Shown only if the database can't be reached         |
 
 Photos are stored in the `blog-images` bucket. The HTML of a post is cleaned
-when it is saved: see `cleanHtml` in `server/posts.js` for what is allowed.
+when it is saved: see `cleanHtml` in `server/clean.js` for what is allowed.

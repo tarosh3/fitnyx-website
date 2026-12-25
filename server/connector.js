@@ -2,9 +2,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { draftToken } from './access.js'
+import { cleanHtml } from './clean.js'
 import {
   SITE,
-  cleanHtml,
   dropEmptySlots,
   findPost,
   insertPost,
